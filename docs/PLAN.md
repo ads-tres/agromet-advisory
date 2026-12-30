@@ -1,0 +1,248 @@
+# Build plan
+
+Everything needed for a working demo by January 31, 2027, written so Claude Code can build it without stopping to ask. Step 1 is done. Steps 2 to 11 follow in order.
+
+- What only a person can do is in [HUMAN-TODO.md](HUMAN-TODO.md).
+- The project's rules are in [CLAUDE.md](../CLAUDE.md). They win over this plan.
+
+## Start Claude Code on this plan
+
+In the repo folder on your computer:
+
+```bash
+claude --permission-mode auto
+```
+
+Then paste this:
+
+```text
+/goal Every task in steps 2 to 11 of docs/PLAN.md is ticked, or marked BLOCKED with a reason; each step has its own pull request, open or already merged; and the last run of check.py printed ALL CHECKS PASSED. Follow "How to work" in docs/PLAN.md: never wait for me, use the decisions listed there, put anything only I can do in docs/HUMAN-TODO.md, and carry on. Or stop after 80 turns.
+```
+
+| To | Do this |
+|---|---|
+| See progress | `/goal`, or the ticked boxes below |
+| Accept its work | Merge the pull requests on GitHub in step order, with "Create a merge commit". It never waits for you, so do it whenever you like. |
+| Stop | `/goal clear` |
+| Pick up again after closing it | `claude --continue` |
+| Run it for longer after it stops at 80 turns | Paste the `/goal` text again |
+
+## How to work
+
+Claude Code follows this loop in every session.
+
+1. **Get the checks running.** With Docker: `cp .env.example .env` (once), then `docker compose run --rm web python check.py`. On Ubuntu or in a cloud session without Docker: `bash scripts/setup-ubuntu.sh`, then `cd backend && .venv/bin/python check.py`.
+2. **Find your place.** Run `git fetch`. If the newest `step-*` branch isn't merged into `main` yet, continue from that branch; otherwise start from `main`. The next piece of work is the first unticked task below.
+3. **Branch.** One branch per step, named `step-N-short-name`, made from the step before it.
+4. **Build one task at a time.** Write its tests with it. Run `check.py`, and commit only when it prints `ALL CHECKS PASSED`. Tick the task's box in the same commit.
+5. **Finish the step.** Push the branch and open a pull request into `main` called `Step N: name`. Say what was built, how it was checked and what was added to HUMAN-TODO.
+6. **Go straight on to the next step.** Don't wait for the merge or for GitHub's checks. Never merge pull requests yourself.
+
+**Decide instead of asking**
+
+- Use the decisions below. If something isn't covered, pick the simplest option that's easy to undo, and add a row to the table.
+- If something needs a person (a key, a translation, an agreement, a blocked website), add it to HUMAN-TODO, build against a fake or sample data, and carry on.
+- If three different attempts at a task fail, write `BLOCKED:` and the reason next to it, and move on to the next task that doesn't depend on it.
+
+**Leave these for a person, always**
+
+- Sending a real SMS, call or Telegram message to anyone who isn't on the allowed list
+- Spending money, putting the service online, or changing who can see the repo
+- Deleting data or rewriting git history
+- Anything that breaks a rule in CLAUDE.md
+
+## Decisions already made
+
+| Topic | Decision |
+|---|---|
+| Demo zone | East Shewa, Oromia. It's close to Addis Ababa, so it's easy to visit; Amharic and Afaan Oromo are both spoken there; and dry spells are a real risk. Set by `DEMO_ZONE`, so changing zone means changing one setting and reloading the data. |
+| Woreda boundaries | OCHA's [COD-AB for Ethiopia](https://data.humdata.org/dataset/cod-ab-eth): 1,082 woredas with official codes, from the statistics agency and regional finance bureaus, reviewed December 2024. The [FEWS NET file](https://fews.net/ethiopia-admin-3-january-2020) from January 2020 is the fallback. |
+| Rainfall history | [CHIRPS v3](https://chc.ucsb.edu/node/497), licensed CC BY 4.0. Don't use v2: [its production ends after December 2026](https://chc.ucsb.edu/node/245). |
+| Forecast | Open-Meteo for the demo, behind an interface that EMI's feed can replace. |
+| Rain compared with normal | EMI's own classes: under 50% much below normal, 50 to 75% below, 75 to 125% normal, over 125% above ([EMI bulletin, June 2024](https://www.ethiomet.gov.et/documents/158/11-20__june_2024.pdf)). |
+| Heavy rain | More than 30 mm in 24 hours, the level EMI's bulletins call heavy ([EMI bulletin, September 2024](https://www.ethiomet.gov.et/documents/227/TEN_DAY_AGROMETEOROLOGICAL_BULLETIN_11_20_SEPTEMBER__2024.pdf)). |
+| Rainy day | 1 mm or more. |
+| Start of the rains | 20 mm within 5 days, with at least 3 rainy days, and no dry spell longer than 7 days in the 21 days after. This is a published definition for East Africa ([study](https://link.springer.com/content/pdf/10.1007/s00704-023-04433-0.pdf)); EMI should confirm it before the pilot. |
+| Hail | Never predicted by this system. An officer can pass on an official hail warning. |
+| Message source line | Name EMI only when the forecast came from EMI. While the demo runs on Open-Meteo, messages say it's a demo and not an official forecast. |
+| Languages | Dashboard in English. Farmer messages in Amharic and Afaan Oromo. |
+| SMS length | Afaan Oromo: one SMS, 160 characters. Amharic: up to two, 134 characters in total, because one SMS in Ethiopic script holds only 70. |
+| Translations | Claude drafts them. They're marked Draft and can't go to real people until a named person marks them Reviewed. |
+| Crop calendar | A sample, labelled "Sample, not approved", until the agriculture office provides one. |
+| Sending | `SMS_BACKEND=log` by default, which only writes messages to the log. Real SMS goes only to numbers in `SMS_ALLOWED_NUMBERS`. |
+| Farmer details | Phone, name (optional), language, kebele and consent, plus optional gender and youth, which the reach page in step 10 needs. |
+| Dashboard pages | Rendered by Django with HTMX. All files served from the project, nothing from outside sites. Under 100 KB a page. |
+| Maps | Drawn as SVG from simplified boundaries. No map tiles. |
+| Time | Stored in UTC, shown and scheduled in Africa/Addis_Ababa. |
+
+## Steps
+
+### Step 1: Project setup
+
+- [x] Django with PostGIS, Celery and Redis, Docker Compose, health check, tests and lint
+
+### Step 2: Woredas
+
+Branch `step-2-woredas`, app `geo`.
+
+- [ ] Confirm `docker compose up --build` starts all five services and `/api/health` answers. This hasn't been tested yet; fix it if it fails.
+- [ ] Models for region, zone, woreda and kebele: names in English, Amharic and Afaan Oromo, official code, boundary, a point inside the boundary, whether it's a town, and the data source
+- [ ] `data/fetch_boundaries.py`: downloads the woreda boundaries, tries the fallback if the first source fails, and records source, date and licence in `data/README.md`
+- [ ] `manage.py load_boundaries --file <path>`: reads GeoJSON or a zipped shapefile, repairs broken shapes, and can run twice without creating duplicates
+- [ ] `manage.py set_demo_zone`: marks the woredas of `DEMO_ZONE` and prints them. Expect about ten rural woredas plus towns; leave towns out of farmer messages.
+- [ ] API: list of woredas, one woreda with a simplified boundary, and `/api/locate?lat=&lon=`, which says which woreda a point is in
+- [ ] Admin pages with search and a map preview
+- [ ] A small made-up sample (three square woredas) in `backend/tests/fixtures/`, so tests never need the download
+
+**Done when** the demo woredas are listed, and the inner point of each one is located back to the same woreda.
+**If the download is blocked,** finish with the sample and add the download to HUMAN-TODO.
+
+### Step 3: Rainfall and forecasts
+
+Branch `step-3-weather`, app `climate`.
+
+- [ ] Models: daily rain, normal rain for each ten-day period (1991 to 2020 average, 20th and 80th percentile), and daily forecast. Keep every forecast by the date it was issued, so accuracy can be measured.
+- [ ] CHIRPS v3 reader: reads only the demo zone's area from the files under `https://data.chc.ucsb.edu/products/CHIRPS/v3.0/`, saves what it has read in `data/raw/`, and resumes after a dropped connection. List the folders first, because the product page doesn't give the file names.
+- [ ] Average per woreda, weighted by how much of each grid cell lies inside it
+- [ ] `manage.py load_rainfall_normals` (ten-day files) and `manage.py load_rainfall --days 400` (daily files)
+- [ ] Forecast interface with three sources: Open-Meteo, EMI (a placeholder that says it isn't connected) and saved sample data
+- [ ] Open-Meteo: one request for all demo woredas, 16 days, with rain, chance of rain, and minimum and maximum temperature. Show its credit wherever the forecast appears.
+- [ ] Schedule: forecast every day at 05:30, rainfall every week. Running twice updates instead of duplicating. Failures show in the admin.
+- [ ] Forecast check: compares past forecasts with measured rain and gives a hit rate per woreda, for the pitch
+- [ ] `manage.py weather_summary`: for each woreda, the last 30 days of rain, EMI's class against normal, and the next 7 days
+
+**Done when** `weather_summary` prints sensible numbers for every demo woreda, and the averaging is tested on a tiny grid worked out by hand.
+**If the data sites are blocked,** use sample data and add the domains to HUMAN-TODO.
+
+### Step 4: Rule engine
+
+Branch `step-4-rules`, folder `advisories/engine/`. Plain Python with no database or network, so it's easy to test.
+
+- [ ] Clear inputs and outputs: weather, season and thresholds go in; a list of advisories comes out, each with its product, days, confidence word, the numbers behind it, and an action key
+- [ ] Thresholds stored in the database with a version, a source and who approved them. None are written into the rules.
+- [ ] Season calendar (Belg, Kiremt, Bega) and crop windows for each zone
+- [ ] Weekly outlook: rainy days, wettest day, longest dry stretch, wetter or drier than usual
+- [ ] Start of the rains and planting window, using the definition above
+- [ ] Dry spell warning: 7 or more dry days ahead during the growing season
+- [ ] Heavy rain alert, using the level above
+- [ ] Harvest window: 5 or more dry days in a row during a crop's harvest period
+- [ ] Confidence from the chance of rain: possible, likely, very likely
+- [ ] Limits: one weekly message per woreda, and at most one urgent alert a day, most serious first
+- [ ] `manage.py explain_advisories --woreda <name> --date <date>`: prints which rules fired and why
+- [ ] Replay the last three seasons and write `docs/replay.md`: how many messages a farmer in each woreda would have received
+
+**Done when** every rule is tested just below, at and just above its threshold, and with missing data.
+
+### Step 5: Messages in Amharic and Afaan Oromo
+
+Branch `step-5-messages`, app `advisories`.
+
+- [ ] Templates by product, language and channel, with `{woreda}`, `{days}` and `{action}`. Draft or Reviewed, with the reviewer's name and date. Any edit sets it back to Draft.
+- [ ] Action texts, each with a source link and who approved it. Take the first set only from published EMI bulletins. No rates, doses or product names.
+- [ ] Day names and day ranges in both languages
+- [ ] SMS length counter for both scripts. In Afaan Oromo, replace curly apostrophes with straight ones, because a single curly one cuts the limit from 160 to 70.
+- [ ] A test that fills every template with every demo woreda's name and fails if one is too long
+- [ ] Voice script for each message, and a one-page weekly radio script for the zone
+- [ ] `docs/translations.md` for reviewers: English meaning, draft, and a column for corrections
+
+**Done when** every product has a message in both languages within the length limit, and a Draft template is refused for real sending.
+
+### Step 6: Officer dashboard
+
+Branch `step-6-dashboard`.
+
+- [ ] Roles: woreda officer (own woreda only), zone officer (whole zone), administrator
+- [ ] A weekly batch made automatically on Mondays at 06:00, moving from Draft to In review, Approved and Sent
+- [ ] This week's page: each woreda's message, why it was made, and its length
+- [ ] Edit, approve, or reject with a reason. The original text is kept.
+- [ ] Official alert form for pest, hail or EMI warnings. The source and its reference are required.
+- [ ] Send page: number of farmers and SMS, then a second confirmation. Refuses Draft translations unless demo mode is on.
+- [ ] A log of who created, edited, approved and sent what, which can't be edited
+- [ ] Zone map of rain against normal
+- [ ] Review and approve work without JavaScript. Repeated failed logins are slowed down.
+
+**Done when** a browser test signs in as a zone officer, edits a message, approves the week and sends it to the log; a woreda officer is refused another woreda; and every page is under 100 KB.
+**If a test browser can't be installed,** use Django's test client.
+
+### Step 7: Farmers and consent
+
+Branch `step-7-farmers`, app `farmers`.
+
+- [ ] Farmer, household (up to two phone numbers, so women get their own) and consent: what was agreed, which wording, who recorded it, when, and when it was withdrawn
+- [ ] Phone numbers encrypted, with a keyed hash for looking them up. Accept 09, 07 and +251 forms and store one form. Catch duplicates.
+- [ ] Registration form with the consent text in the farmer's language. It can't be saved without consent.
+- [ ] CSV import that reports problems row by row
+- [ ] Stop word in each language, which ends messages at once
+- [ ] Export or delete one farmer's data. Deleting keeps only anonymous counts.
+- [ ] `manage.py seed_demo_farmers`: 300 made-up farmers, marked as demo, who never receive real messages
+
+**Done when** a test proves that full phone numbers never appear in the database, logs or error pages.
+
+### Step 8: SMS and replies
+
+Branch `step-8-sms`, app `messaging`.
+
+- [ ] Sending interface with two versions: `log` (default) and `afromessage`. Read [AfroMessage's API reference](https://afromessage.com/developers) before writing it. From its [Dart package](https://pub.dev/packages/afromessage_dart): the base address is `https://api.afromessage.com/api`, with `POST /send`, `POST /bulk_send`, a bearer token, and an `acknowledge` field in the reply.
+- [ ] Safety switch: real sending refuses any number that isn't in `SMS_ALLOWED_NUMBERS`, and refuses everything when the list is empty
+- [ ] A record of every message and its status, so that trying again never sends it twice
+- [ ] Background sending with a speed limit and retries. One failure doesn't stop the rest.
+- [ ] Delivery reports and incoming replies, protected by a secret
+- [ ] Replies: 1 means useful, 2 means not useful, and the stop word ends messages. Anything else is kept for an officer to read.
+- [ ] Cost estimate per batch from `SMS_PRICE_BIRR`, left empty until the price is known
+
+**Done when** tests show that sending a batch twice gives each farmer one message, and that an unlisted number is refused.
+
+### Step 9: Telegram bot for development agents
+
+Branch `step-9-telegram`, app `telegram_bot`.
+
+- [ ] Its own `bot` service in Docker Compose. Without a token it stops with a clear message.
+- [ ] Linking: an officer creates a one-time code and the agent sends `/start CODE`. Anyone else is politely refused.
+- [ ] Approved messages for the agent's woreda, with talking points and an optional recorded voice note
+- [ ] `/report` with buttons: rain, planting progress, or a pest sighting with crop, photo, place and note
+- [ ] Pest reports get one answer: it has been sent to the woreda office. The bot never names a pest or a treatment.
+- [ ] Register a farmer, with consent
+- [ ] Field reports page on the dashboard, marked New, Checked or Passed on, with CSV export
+- [ ] Amharic, Afaan Oromo or English
+
+**Done when** every conversation is tested with made-up Telegram updates, with no token needed.
+
+### Step 10: Reach and feedback
+
+Branch `step-10-reach`.
+
+- [ ] For each week and woreda: registered, sent, delivered, replied and found useful, with women and youth shown separately
+- [ ] Hide any group of fewer than 5 people
+- [ ] Change over the weeks, as a table and a small chart
+- [ ] CSV export and a one-page summary to print for officials
+- [ ] API with totals only, for ministry systems
+
+**Done when** the totals match a small example worked out by hand.
+
+### Step 11: Demo rehearsal
+
+Branch `step-11-demo`.
+
+- [ ] `manage.py setup_demo`: one command that loads the zone, weather, farmers, users and this week's messages, and prints the new passwords once. Safe to run again.
+- [ ] The whole demo works with no internet, using saved weather, because meeting rooms often have a poor connection
+- [ ] `docs/DEMO.md`: a five-minute script with what to click, what to say, and answers to likely questions (how this differs from EMI and ATI, who owns the data, what it costs)
+- [ ] Screenshots of every page in `docs/screenshots/`
+- [ ] `docs/ARCHITECTURE.md`: one page on how data flows and where personal data is kept
+- [ ] Security: `manage.py check --deploy` is clean, no known problems in the packages, no secrets in the git history
+- [ ] Start from a fresh clone and follow only the README
+
+**Done when** the fresh clone reaches a sent demo message by following the README alone.
+
+## After the demo
+
+These need an agreement or money first, so they aren't part of the plan above.
+
+| Addition | Needs |
+|---|---|
+| EMI's own forecasts | Data agreement with EMI |
+| Recorded voice calls | A voice provider and local recordings |
+| Fertilizer and lime timing | Access to the national HaFAS advice through MoA or EIAR |
+| Local market prices | Price data from ATI |
+| Official pest and disease alerts | MoA or EIAR adding this service to their list |
+| Tigrinya | A reviewer |
+| Real farmers | A server in Ethiopia, and the data protection steps in HUMAN-TODO |

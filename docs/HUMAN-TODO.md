@@ -1,0 +1,32 @@
+# Things only a person can do
+
+Claude Code never waits for these. It builds with sample data or a fake service and carries on. The demo becomes real as these get done.
+
+Claude Code: add an item when you find something new. Don't remove items; tick them.
+
+## For the demo
+
+- [ ] **Confirm the demo zone** (by January 5). The plan uses East Shewa, Oromia. To change it, set `DEMO_ZONE` in `.env`. Everything local depends on it.
+- [ ] **Get GitHub's checks running** (by January 5). Test runs were stuck on "Queued" on December 31. In the repo, look under Settings → Actions → General. In your account settings, check that your email address is verified and there's no billing problem.
+- [ ] **Open an AfroMessage account** (apply by January 5). Ask for an API token, a sender name and the price per SMS in birr. They go in `.env` as `AFROMESSAGE_API_TOKEN`, `AFROMESSAGE_SENDER` and `SMS_PRICE_BIRR`. You need this to show a real SMS arriving in the meeting, and approval may take time.
+- [ ] **Create a Telegram bot** with @BotFather (by January 10). The token goes in `.env` as `TELEGRAM_BOT_TOKEN`.
+- [ ] **Have the messages checked** (by January 18) by a fluent Amharic speaker and a fluent Afaan Oromo speaker, ideally from the zone. The drafts will be in `docs/translations.md`. Claude's drafts will contain mistakes, so they can't go to real people until this is done.
+- [ ] **Get the zone's crop calendar** (by January 18) from the zone or regional agriculture office, with the name of the person who approves it. Until then, planting and harvest dates are only a sample.
+- [ ] **Rehearse** (by January 25) with `docs/DEMO.md`, in front of someone who hasn't seen it, with the internet off.
+- [ ] **List the phone numbers for the demo** (before the meeting) in `.env` as `SMS_ALLOWED_NUMBERS`: yours, and those of the officials you'll meet, if they agree. No other number can receive a real SMS.
+- [ ] **Choose a licence, or make the repo private** (before the pitch). The code is public, but without a licence nobody is allowed to reuse it. Apache 2.0 suits a tool you want government to adopt.
+
+## Before any real farmer is registered
+
+- [ ] A server in Ethiopia
+- [ ] Registration with the Ethiopian Communications Authority as a data controller, and a lawyer's check of the consent wording
+- [ ] An agreement with EMI for its forecasts, including its view on the start-of-rains definition
+- [ ] An agreement with the regional agriculture bureau for the pilot
+
+## Only if Claude Code runs in the cloud
+
+Cloud sessions block most websites. Allow these in the environment's network settings, or run Claude Code on your computer, where they aren't blocked:
+
+- `data.chc.ucsb.edu` for rainfall
+- `api.open-meteo.com` for the demo forecast
+- `data.humdata.org` and `fews.net` for woreda boundaries. If the download moves to another address, the error message names it; allow that one too.

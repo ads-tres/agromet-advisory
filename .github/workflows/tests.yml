@@ -40,11 +40,5 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gdal-bin libgdal-dev libgeos-dev
       - name: Install Python packages
         run: pip install -r requirements-dev.txt
-      - name: Lint
-        run: |
-          ruff check .
-          ruff format --check .
-      - name: Check for missing migrations
-        run: python manage.py makemigrations --check --dry-run
-      - name: Run tests
-        run: pytest
+      - name: Lint, migrations and tests
+        run: python check.py
