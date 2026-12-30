@@ -1,0 +1,26 @@
+from django.db import connection
+from ninja import NinjaAPI, Schema
+
+api = NinjaAPI(
+    title="AgroMet Advisory API",
+    version="0.1.0",
+    description="Localised agrometeorological advisories for Ethiopian farmers.",
+)
+
+
+class HealthOut(Schema):
+    status: str
+    database: bool
+    postgis: str | None
+
+
+@api.get("/health", response={200: HealthOut, 503: HealthOut}, tags=["system"])
+def health(request):
+    """Report whether the service and its database are reachable."""
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT PostGIS_Lib_Version()")
+            postgis_version = cursor.fetchone()[0]
+        return {"status": "ok", "database": True, "postgis": postgis_version}
+    except Exception:
+        return 503, {"status": "degraded", "database": False, "postgis": None}
