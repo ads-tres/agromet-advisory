@@ -4,7 +4,7 @@ Local, actionable weather advice for Ethiopian smallholder farmers. The service 
 
 It is built as a last-mile delivery tool for existing government programs, not a replacement for them.
 
-**Status:** early development. Goal: a working demo for one zone by January 31, 2027.
+**Status:** early development. Goal: a working demo for one zone by January 31, 2027. The steps are in the [build plan](docs/PLAN.md), and what only a person can do is in [HUMAN-TODO](docs/HUMAN-TODO.md).
 
 ## Stack
 
@@ -25,27 +25,27 @@ docker compose exec web python manage.py createsuperuser
 
 ## Run it without Docker
 
-You need Python 3.12+, PostgreSQL 16 with PostGIS 3, GDAL and Redis.
+On Ubuntu 24.04, one script installs PostGIS, GDAL, Redis and the Python packages, and creates `.env` and the database:
 
 ```bash
-cd backend
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
-cp ../.env.example ../.env    # change the "db" and "redis" hosts to localhost
-python manage.py migrate
+bash scripts/setup-ubuntu.sh
+cd backend && source .venv/bin/activate
 python manage.py runserver
 celery -A config worker -l info   # in a second terminal
 ```
 
-## Tests and lint
+On another system, install Python 3.12+, PostgreSQL 16 with PostGIS 3, GDAL and Redis yourself, and use `localhost` in `.env` in place of `db` and `redis`.
+
+## Checks
+
+One command runs lint, formatting, the settings check, the migration check and the tests:
 
 ```bash
-cd backend
-pytest
-ruff check . && ruff format --check .
+docker compose run --rm web python check.py    # with Docker
+cd backend && python check.py                  # without Docker
 ```
 
-GitHub Actions runs the same checks on every push and pull request.
+GitHub Actions runs the same command on every pull request.
 
 ## Project layout
 
@@ -61,7 +61,8 @@ backend/
   telegram_bot/  bot for development agents
   tests/
 data/            scripts that fetch and prepare data (no large files in Git)
-docs/            architecture, data agreements, pitch material
+scripts/         machine setup
+docs/            build plan, open tasks for people, architecture, pitch material
 ```
 
 ## Data sources
@@ -69,9 +70,9 @@ docs/            architecture, data agreements, pitch material
 | Source | Use |
 |---|---|
 | EMI forecasts and agromet bulletins | Official message content (production) |
-| CHIRPS and ENACTS rainfall | Rainfall history and "normal" per woreda |
+| CHIRPS v3 rainfall (CC BY 4.0) | Rainfall history and "normal" per woreda |
 | Open-Meteo | Demo forecasts only (free tier is non-commercial) |
-| FEWS NET admin 3 boundaries | Woreda boundaries |
+| OCHA COD-AB for Ethiopia, reviewed December 2024 | Woreda boundaries |
 | Regional crop calendars | Planting and harvest windows |
 
 ## Data protection
