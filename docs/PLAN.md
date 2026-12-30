@@ -7,21 +7,33 @@ Everything needed for a working demo by January 31, 2027, written so Claude Code
 
 ## Start Claude Code on this plan
 
-In the repo folder on your computer:
+You need Docker Desktop running, and the [GitHub CLI](https://cli.github.com) signed in with `gh auth login`, so Claude Code can push its work and open pull requests.
+
+First time only:
 
 ```bash
-claude --permission-mode auto
+git clone https://github.com/ads-tres/agromet-advisory.git
+cd agromet-advisory
+cp .env.example .env
 ```
 
-Then paste this:
+Then, in that folder:
+
+```bash
+claude --permission-mode auto --remote-control
+```
+
+And paste this:
 
 ```text
-/goal Every task in steps 2 to 11 of docs/PLAN.md is ticked, or marked BLOCKED with a reason; each step has its own pull request, open or already merged; and the last run of check.py printed ALL CHECKS PASSED. Follow "How to work" in docs/PLAN.md: never wait for me, use the decisions listed there, put anything only I can do in docs/HUMAN-TODO.md, and carry on. Or stop after 80 turns.
+/goal Every task in steps 2 to 11 of docs/PLAN.md is ticked, or marked BLOCKED with a reason; each step is pushed, with its pull request open, merged, or listed in docs/HUMAN-TODO.md; and the last run of check.py printed ALL CHECKS PASSED. Follow "How to work" in docs/PLAN.md: never wait for me, use the decisions listed there, put anything only I can do in docs/HUMAN-TODO.md, and carry on. Or stop after 80 turns.
 ```
 
 | To | Do this |
 |---|---|
+| Keep it going | Leave the computer on, awake and online |
 | See progress | `/goal`, or the ticked boxes below |
+| Follow it from your phone | Open the session in the Claude app. `--remote-control` makes it appear there. If your plan or organization doesn't allow it, start without that part. |
 | Accept its work | Merge the pull requests on GitHub in step order, with "Create a merge commit". It never waits for you, so do it whenever you like. |
 | Stop | `/goal clear` |
 | Pick up again after closing it | `claude --continue` |
@@ -31,11 +43,11 @@ Then paste this:
 
 Claude Code follows this loop in every session.
 
-1. **Get the checks running.** With Docker: `cp .env.example .env` (once), then `docker compose run --rm web python check.py`. On Ubuntu or in a cloud session without Docker: `bash scripts/setup-ubuntu.sh`, then `cd backend && .venv/bin/python check.py`.
+1. **Get the checks running.** With Docker: `docker compose run --rm web python check.py`. It needs a `.env`; if there isn't one, copy `.env.example`. On Ubuntu or in a cloud session without Docker: `bash scripts/setup-ubuntu.sh`, then `cd backend && .venv/bin/python check.py`.
 2. **Find your place.** Run `git fetch`. If the newest `step-*` branch isn't merged into `main` yet, continue from that branch; otherwise start from `main`. The next piece of work is the first unticked task below.
 3. **Branch.** One branch per step, named `step-N-short-name`, made from the step before it.
 4. **Build one task at a time.** Write its tests with it. Run `check.py`, and commit only when it prints `ALL CHECKS PASSED`. Tick the task's box in the same commit.
-5. **Finish the step.** Push the branch and open a pull request into `main` called `Step N: name`. Say what was built, how it was checked and what was added to HUMAN-TODO.
+5. **Finish the step.** Push the branch and open a pull request into `main` called `Step N: name`, with `gh pr create`, or `gh api` if that's refused. Say what was built, how it was checked and what was added to HUMAN-TODO. If pull requests can't be opened from here, list the branch in HUMAN-TODO instead.
 6. **Go straight on to the next step.** Don't wait for the merge or for GitHub's checks. Never merge pull requests yourself.
 
 **Decide instead of asking**
