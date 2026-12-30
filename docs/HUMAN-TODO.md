@@ -7,7 +7,6 @@ Claude Code: add an item when you find something new. Don't remove items; tick t
 ## For the demo
 
 - [ ] **Confirm the demo zone** (by January 5). The plan uses East Shewa, Oromia. To change it, set `DEMO_ZONE` in `.env`. Everything local depends on it.
-- [ ] **Get GitHub's checks running** (by January 5). Test runs were stuck on "Queued" on December 31. In the repo, look under Settings → Actions → General. In your account settings, check that your email address is verified and there's no billing problem.
 - [ ] **Open an AfroMessage account** (apply by January 5). Ask for an API token, a sender name and the price per SMS in birr. They go in `.env` as `AFROMESSAGE_API_TOKEN`, `AFROMESSAGE_SENDER` and `SMS_PRICE_BIRR`. You need this to show a real SMS arriving in the meeting, and approval may take time.
 - [ ] **Create a Telegram bot** with @BotFather (by January 10). The token goes in `.env` as `TELEGRAM_BOT_TOKEN`.
 - [ ] **Have the messages checked** (by January 18) by a fluent Amharic speaker and a fluent Afaan Oromo speaker, ideally from the zone. The drafts will be in `docs/translations.md`. Claude's drafts will contain mistakes, so they can't go to real people until this is done.
