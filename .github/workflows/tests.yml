@@ -63,6 +63,8 @@ jobs:
         run: >-
           docker compose exec -T web python -c
           "from config.celery import ping; assert ping.delay().get(timeout=30) == 'pong'"
+      - name: Check that it can save downloaded maps
+        run: docker compose exec -T worker sh -c "touch /downloads/x && rm /downloads/x"
       - name: Set up the demo as the README says, and walk through it
         run: |
           docker compose exec -T web python manage.py setup_demo > /dev/null

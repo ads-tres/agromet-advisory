@@ -46,7 +46,7 @@ flowchart LR
 | `web` | Django: officers' pages, admin, API, and the addresses for SMS replies |
 | `worker` | Celery: fetching data, writing messages, sending |
 | `beat` | Starts the scheduled jobs. The times are in `CELERY_BEAT_SCHEDULE` |
-| `db` | PostgreSQL with PostGIS: everything that's kept |
+| `db` | PostgreSQL with PostGIS: everything that's kept, except photos and recordings, which are in the `uploads` volume. Back up both |
 | `redis` | Hands jobs to the worker. Holds nothing about farmers |
 | `bot` | Telegram, only when there's a token |
 
@@ -58,7 +58,7 @@ flowchart LR
 | Name, language, kebele, optional gender and age group | `farmers_farmer` | Only officers of that woreda or zone |
 | Consent: the words, the time, by whom | `farmers_consent` | Can't be skipped. Withdrawn by the stop word or an officer |
 | What was sent and answered | `messaging_outboundmessage` | No number. When a farmer is deleted, only a count stays |
-| Field photos and places | `media/field-reports`, `telegram_bot_fieldreport` | Random file names, shown only to officers of that woreda |
+| Field photos and places | the `uploads` volume, `telegram_bot_fieldreport` | Random file names, shown only to officers of that woreda |
 | Farmers' own words | `messaging_inboundmessage` | Phone numbers in them are hidden. Deleted with the farmer |
 | Agents: name, woreda, Telegram number | `telegram_bot_agent` | Seen only by officers. An agent can be switched off |
 | Officers: name, role, password | `auth_user`, `dashboard_officer` | Passwords are kept only as a hash |

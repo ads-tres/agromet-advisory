@@ -24,7 +24,7 @@ Progress = Callable[[str], None]
 
 
 def cache_folder() -> Path:
-    return settings.DATA_DIR / "raw" / "chirps"
+    return settings.DOWNLOAD_DIR / "chirps"
 
 
 def area_box(woredas: Iterable[Woreda]) -> Box:

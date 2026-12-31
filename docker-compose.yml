@@ -11,6 +11,8 @@ x-backend: &backend
   volumes:
     - ./backend:/app
     - ./data:/data
+    - uploads:/uploads
+    - downloads:/downloads
   depends_on:
     db:
       condition: service_healthy
@@ -78,3 +80,5 @@ services:
 
 volumes:
   pgdata:
+  uploads:
+  downloads:

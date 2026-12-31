@@ -86,6 +86,7 @@ Claude Code follows this loop in every session.
 | Made-up woreda shapes | `load_boundaries --sample` loads rough shapes named after East Shewa's woredas, with codes that start with `SAMPLE`. Loading the real file removes them. |
 | Speed of sending | One sender goes through the queue, at most 5 a second for real SMS (`SMS_PER_SECOND`), warnings and alerts first. Farmers who are skipped take no time. Celery's own limit ran at a quarter of the speed it was given. |
 | One weekly message a week | If Monday's messages couldn't be made, they can be made later that week, and still count for that week. Running it again only fills gaps, and changes nothing once they're sent. |
+| Files in Docker | Photos and downloads go into volumes, not into the project's folder. On Linux that folder belongs to someone else than the user in the container. |
 | Real data | In a second copy of the project, so that the demo and the real weather each have their own database. |
 | Example settings | `.env.example` starts the demo: made-up weather, set on 22 June 2026, nothing sent. The README says what to change for real data. |
 | Demo people | Their names end in "(demo)", and the pest photo is a drawing that says so. |

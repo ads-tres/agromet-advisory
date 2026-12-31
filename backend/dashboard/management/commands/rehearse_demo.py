@@ -18,6 +18,12 @@ PAGES += ["/log/"]
 WAIT_SECONDS = 90
 
 
+def site_name() -> str:
+    """A name this site answers to. On your own computer that's localhost."""
+    names = [name.lstrip(".") for name in settings.ALLOWED_HOSTS if name != "*"]
+    return names[0] if names else "localhost"
+
+
 class Command(BaseCommand):
     help = (
         "Walk through the whole demo once, the way you'll show it, then put this week back. "
@@ -34,7 +40,7 @@ class Command(BaseCommand):
             raise CommandError("There is no demo yet. Run setup_demo first.")
 
         call_command("setup_demo", start_over=True, stdout=Quiet())
-        client = Client(SERVER_NAME="localhost")
+        client = Client(SERVER_NAME=site_name())
         client.force_login(officer.user)
         for page in PAGES:
             self._open(client, page)
@@ -77,12 +83,12 @@ class Command(BaseCommand):
         )
 
     def _open(self, client: Client, page: str) -> None:
-        response = client.get(page)
+        response = client.get(page, secure=True)
         if response.status_code != 200:
             raise CommandError(f"{page} answered {response.status_code}.")
 
     def _post(self, client: Client, page: str, data: dict | None = None) -> None:
-        response = client.post(page, data or {})
+        response = client.post(page, data or {}, secure=True)
         if response.status_code != 302:
             raise CommandError(f"{page} didn't work: {response.status_code}.")
 

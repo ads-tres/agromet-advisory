@@ -23,7 +23,10 @@ COPY . .
 RUN DJANGO_SECRET_KEY=build PHONE_KEY=build DATABASE_URL=postgis://build@build/build \
     python manage.py collectstatic --noinput
 
-RUN useradd --create-home --uid 1000 app && chown -R app:app /app
+# Photos and voice notes go to /uploads, downloaded maps to /downloads. Keep volumes there.
+ENV DJANGO_MEDIA_ROOT=/uploads DOWNLOAD_DIR=/downloads
+RUN useradd --create-home --uid 1000 app && mkdir /uploads /downloads \
+    && chown -R app:app /app /uploads /downloads
 USER app
 
 EXPOSE 8000

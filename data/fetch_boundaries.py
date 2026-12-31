@@ -1,4 +1,4 @@
-"""Download Ethiopia's woreda boundaries into data/raw/boundaries/.
+"""Download Ethiopia's woreda boundaries into data/raw/boundaries/, or DOWNLOAD_DIR in Docker.
 
 Usage:  python data/fetch_boundaries.py
 Then:   python manage.py load_boundaries --file <the path it prints>
@@ -8,6 +8,7 @@ but Python, and writes the source, date and licence into data/README.md.
 """
 
 import json
+import os
 import re
 import shutil
 import sys
@@ -111,11 +112,14 @@ def write_readme(download: Download, readme: Path) -> None:
         text = before + note + rest.split(END, 1)[1]
     else:
         text = text.rstrip() + "\n\n" + note + "\n"
-    readme.write_text(text, encoding="utf-8")
+    try:
+        readme.write_text(text, encoding="utf-8")
+    except PermissionError:  # in Docker on Linux, the project belongs to someone else
+        print(f"Please add this to data/README.md, which can't be changed from here:\n{note}")
 
 
-def main(data_folder: Path = HERE) -> int:
-    folder = data_folder / "raw" / "boundaries"
+def main(data_folder: Path = HERE, downloads: Path | None = None) -> int:
+    folder = (downloads or data_folder / "raw") / "boundaries"
     folder.mkdir(parents=True, exist_ok=True)
     for find in (find_ocha, find_fews):
         name = find.__name__.removeprefix("find_").upper()
@@ -142,4 +146,5 @@ def main(data_folder: Path = HERE) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    elsewhere = os.environ.get("DOWNLOAD_DIR")
+    sys.exit(main(downloads=Path(elsewhere) if elsewhere else None))

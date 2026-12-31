@@ -140,6 +140,7 @@ DEMO_DATE = date.fromisoformat(env("DEMO_DATE")) if env("DEMO_DATE", default="")
 
 # Downloaded data. Never committed; see data/README.md.
 DATA_DIR = Path(env("DATA_DIR", default=str(BASE_DIR.parent / "data")))
+DOWNLOAD_DIR = Path(env("DOWNLOAD_DIR", default=str(DATA_DIR / "raw")))  # a volume in Docker
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"

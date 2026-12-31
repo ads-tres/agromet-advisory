@@ -91,9 +91,16 @@ def test_starting_over_brings_this_week_back(db, demo_settings, officers):
 
 
 @pytest.mark.django_db(transaction=True, serialized_rollback=True)
-@pytest.mark.parametrize("day", [date(2026, 6, 22), date(2026, 6, 25)], ids=["Monday", "Thursday"])
-def test_the_rehearsal_walks_through_everything(day, demo_settings, settings, no_internet, caplog):
+@pytest.mark.parametrize(
+    ("day", "host", "https"),
+    [(date(2026, 6, 22), "localhost", False), (date(2026, 6, 25), ".example.et", True)],
+    ids=["Monday here", "Thursday on a server"],
+)
+def test_the_rehearsal_walks_through_everything(
+    day, host, https, demo_settings, settings, no_internet, caplog
+):
     settings.DEMO_DATE = day
+    settings.ALLOWED_HOSTS, settings.SECURE_SSL_REDIRECT = [host], https
     setup()
     out = StringIO()
     with caplog.at_level("INFO", logger="agromet.sms"):
