@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Farmer {{ farmer.pk }}{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>{{ farmer.name|default:"Farmer" }}, number {{ farmer.masked_phone }}</h1>
+<p>{{ farmer.household.kebele }}, {{ farmer.woreda }}. Messages in {{ farmer.get_language_display }}.{% if farmer.gender %} {{ farmer.get_gender_display }}.{% endif %}{% if farmer.is_youth %} 15 to 29 years old.{% endif %}{% if farmer.is_demo %} Made up for the demo.{% endif %}</p>
+{% if others %}<p>Same household: {% for other in others %}<a href="{% url 'farmer' other.pk %}">number {{ other.masked_phone }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+{% elif has_room and farmer.consent %}<p><a class="button" href="{% url 'register' %}?household={{ farmer.household_id }}">Add the second phone in this household</a></p>{% endif %}
+<h2>What the farmer agreed to</h2>
+<table>
+<thead><tr><th scope="col">Agreed</th><th scope="col">Written down by</th><th scope="col">Text</th><th scope="col">Stopped</th></tr></thead>
+<tbody>{% for consent in consents %}<tr><td class="when">{{ consent.given_at|date:"j M Y, H:i" }}</td><td>{% if consent.recorded_by %}{{ consent.recorded_by.get_full_name|default:consent.recorded_by.username }}, {% endif %}{{ consent.get_how_display|lower }}</td><td>{{ consent.text }}</td><td>{% if consent.withdrawn_at %}{{ consent.withdrawn_at|date:"j M Y, H:i" }}, {{ consent.get_withdrawn_how_display|lower }}{% else %}No{% endif %}</td></tr>{% endfor %}</tbody>
+</table>
+<h2>The farmer's rights</h2>
+<div class="buttons">
+{% if farmer.consent %}<form method="post" action="{% url 'stop_farmer' farmer.pk %}">{% csrf_token %}<button>Stop the messages</button></form>{% else %}<p>This farmer stopped the messages. To start again, <a href="{% url 'register' %}">register the number</a> with a new agreement.</p>{% endif %}
+<form method="post" action="{% url 'export_farmer' farmer.pk %}">{% csrf_token %}<button>Download everything we keep</button></form>
+<a class="button danger" href="{% url 'delete_farmer' farmer.pk %}">Delete everything</a>
+</div>
+</section>
+{% endblock %}

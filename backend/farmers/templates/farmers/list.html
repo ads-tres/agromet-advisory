@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Farmers{% endblock %}
+{% block main %}
+<section class="sheet">
+<div class="head">
+<div><h1>{{ counts.all }} farmer{{ counts.all|pluralize }} get{{ counts.all|pluralize:"s," }} messages</h1>
+<p>{{ counts.women }} women and {{ counts.youth }} young people, as far as they told us</p></div>
+<div class="summary"><a class="button main" href="{% url 'register' %}">Register a farmer</a> <a class="button" href="{% url 'import_farmers' %}">Add a list</a></div>
+</div>
+<form method="post" class="search">{% csrf_token %}<label for="q">Find a mobile number or name</label><input id="q" name="q" autocomplete="off"><button>Find</button></form>
+<table>
+<thead><tr><th scope="col">Number</th><th scope="col">Name</th><th scope="col">Woreda</th><th scope="col">Kebele</th><th scope="col">Language</th><th scope="col">Messages</th></tr></thead>
+<tbody>{% for farmer in page %}<tr><th scope="row"><a href="{% url 'farmer' farmer.pk %}">{{ farmer.masked_phone|capfirst }}</a></th><td>{{ farmer.name|default:"" }}</td><td>{{ farmer.woreda }}</td><td>{{ farmer.household.kebele }}</td><td>{{ farmer.get_language_display }}</td><td>{% if farmer.consent %}Yes{% else %}Stopped{% endif %}{% if farmer.is_demo %}, made up{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6">{% if searched %}No farmer of yours has that number or name.{% else %}Nobody is registered yet. Register the first farmer, or add a list.{% endif %}</td></tr>{% endfor %}</tbody>
+</table>
+{% if not searched %}{% include "dashboard/_pages.html" %}{% endif %}
+</section>
+{% endblock %}

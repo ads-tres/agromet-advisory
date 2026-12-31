@@ -14,9 +14,10 @@
 <p class="name"><a href="/">AgroMet Advisory</a></p>
 {% if request.officer %}
 <nav aria-label="Pages">
-{% url 'home' as home_url %}{% url 'history' as history_url %}{% url 'weather' as weather_url %}{% url 'log' as log_url %}
+{% url 'home' as home_url %}{% url 'farmers' as farmers_url %}{% url 'history' as history_url %}{% url 'weather' as weather_url %}{% url 'log' as log_url %}
 <a href="{{ home_url }}"{% if request.path == home_url %} aria-current="page"{% endif %}>This week</a>
 <a href="{{ weather_url }}"{% if request.path == weather_url %} aria-current="page"{% endif %}>Weather</a>
+<a href="{{ farmers_url }}"{% if farmers_url in request.path %} aria-current="page"{% endif %}>Farmers</a>
 <a href="{{ history_url }}"{% if request.path == history_url %} aria-current="page"{% endif %}>Earlier messages</a>
 {% if request.officer.can_send %}<a href="{{ log_url }}"{% if request.path == log_url %} aria-current="page"{% endif %}>Log</a>{% endif %}
 </nav>

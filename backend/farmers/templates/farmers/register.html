@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Register a farmer{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>{% if household %}Add the second phone in this household{% else %}Register a farmer{% endif %}</h1>
+{% if household %}<p>{{ household.kebele }}, {{ household.kebele.woreda }}. A second number, so that both the woman and the man get the messages.</p>{% endif %}
+<form method="post" class="form">{% csrf_token %}
+{% for error in form.non_field_errors %}<p class="notice error" role="alert">{{ error }}</p>{% endfor %}
+{% if household %}<input type="hidden" name="household" value="{{ household.pk }}">{% endif %}
+{% for field in form %}{% if field.name != "agreed" %}
+<div class="box">
+{% if field.name == "language" %}<fieldset><legend>{{ field.label }}</legend>{% for choice in field %}<label class="choice">{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}</fieldset>
+{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}
+{% if field.help_text %}<p class="small">{{ field.help_text }}</p>{% endif %}
+{% for error in field.errors %}<p class="notice error" role="alert">{{ error }}</p>{% endfor %}
+</div>
+{% endif %}{% endfor %}
+<datalist id="kebeles">{% for name in form.kebeles %}<option value="{{ name }}">{% endfor %}</datalist>
+<h2>Read this to the farmer</h2>
+{% for text in texts %}<div class="script consent-{{ text.language }}"><p class="small">{{ text.get_language_display }}{% if not text.checked_by %}, a draft that a lawyer still has to check{% endif %}</p><p lang="{{ text.language }}">{{ text.text }}</p></div>{% endfor %}
+<label class="sure">{{ form.agreed }} {{ form.agreed.label }}</label>
+{% for error in form.agreed.errors %}<p class="notice error" role="alert">{{ error }}</p>{% endfor %}
+<p class="buttons"><button class="main">Register</button> <a class="button" href="{% url 'farmers' %}">Cancel</a></p>
+</form>
+</section>
+{% endblock %}

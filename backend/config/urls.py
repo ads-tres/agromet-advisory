@@ -9,5 +9,6 @@ admin.site.site_title = "AgroMet Advisory"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", api.urls),
+    path("farmers/", include("farmers.urls")),
     path("", include("dashboard.urls")),
 ]
