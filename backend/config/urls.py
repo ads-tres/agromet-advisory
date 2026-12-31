@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 from api.api import api
 
@@ -9,4 +9,5 @@ admin.site.site_title = "AgroMet Advisory"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", api.urls),
+    path("", include("dashboard.urls")),
 ]

@@ -1,0 +1,9 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Not allowed{% endblock %}
+{% block main %}
+<div class="narrow">
+<h1>This page isn't for your account</h1>
+{% if has_role %}<p>Zone officers and administrators can open it. Go back to <a href="/">this week's messages</a>.</p>
+{% else %}<p>Your account has no role yet. Ask an administrator to make you a woreda or zone officer.</p>{% endif %}
+</div>
+{% endblock %}

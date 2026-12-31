@@ -3,15 +3,17 @@
 import re
 from dataclasses import fields
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
 
-from geo.models import Named, Zone
+from geo.models import Named, Woreda, Zone
 
-from .engine import Stage, Thresholds
+from .engine import Product, Stage, Thresholds
 from .engine.calendar import YearlyPeriod
 from .languages import LANGUAGES
+from .sms import describe, too_long
 
 
 class ThresholdSet(models.Model):
@@ -263,6 +265,183 @@ class MessageText(models.Model):
     @property
     def is_reviewed(self) -> bool:
         return self.status == self.Status.REVIEWED
+
+
+class Batch(models.Model):
+    """Messages that are checked and sent together: a zone's week, or an alert."""
+
+    class Kind(models.TextChoices):
+        WEEKLY = "weekly", "Weekly messages"
+        URGENT = "urgent", "Heavy rain alert"
+        OFFICIAL = "official", "Official warning"
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        IN_REVIEW = "in_review", "In review"
+        APPROVED = "approved", "Approved"
+        SENT = "sent", "Sent"
+
+    class Topic(models.TextChoices):
+        PEST = "pest", "Pest or crop disease"
+        HAIL = "hail", "Hail"
+        WEATHER = "weather", "Other EMI warning"
+
+    zone = models.ForeignKey(Zone, on_delete=models.PROTECT, related_name="batches")
+    kind = models.CharField(max_length=10, choices=Kind)
+    day = models.DateField(help_text="The Monday of the week, or the day of the alert")
+    status = models.CharField(max_length=10, choices=Status, default=Status.DRAFT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    sent_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+
+    # Only for official warnings, which an officer types in.
+    topic = models.CharField(max_length=10, choices=Topic, blank=True)
+    source = models.CharField("who issued it", max_length=200, blank=True)
+    reference = models.CharField("letter, bulletin or link", max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["-day", "-id"]
+        verbose_name_plural = "batches"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["zone", "kind", "day"],
+                condition=~models.Q(kind="official"),
+                name="one_automatic_batch_per_day",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(kind="official")
+                | (~models.Q(source="") & ~models.Q(reference="")),
+                name="official_warnings_name_their_source",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()}, {self.zone}, {self.day}"
+
+    @property
+    def is_sent(self) -> bool:
+        return self.status == self.Status.SENT
+
+
+class Message(models.Model):
+    """What farmers in one woreda will be told, in every language."""
+
+    OFFICIAL = "official"
+
+    class Status(models.TextChoices):
+        WAITING = "waiting", "Waiting"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+
+    batch = models.ForeignKey(Batch, on_delete=models.CASCADE, related_name="messages")
+    woreda = models.ForeignKey(Woreda, on_delete=models.PROTECT, related_name="messages")
+    product = models.CharField(
+        max_length=20,
+        choices=[
+            (Product.HEAVY_RAIN, "Heavy rain"),
+            (Product.RAIN_ONSET, "Start of the rains"),
+            (Product.DRY_SPELL, "Dry spell"),
+            (Product.HARVEST_WINDOW, "Harvest time"),
+            (Product.WEEKLY_OUTLOOK, "Week ahead"),
+            (OFFICIAL, "Official warning"),
+        ],
+    )
+    start = models.DateField()
+    end = models.DateField()
+    confidence = models.CharField(max_length=12, blank=True)
+    action = models.CharField(max_length=30, blank=True)
+    evidence = models.JSONField(default=dict)
+    reason = models.TextField(blank=True, help_text="Why the rules made this message")
+    is_official = models.BooleanField(default=False, help_text="Based on EMI's own forecast")
+
+    status = models.CharField(max_length=10, choices=Status, default=Status.WAITING)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    rejection_reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["woreda__name_en"]
+        constraints = [
+            models.UniqueConstraint(fields=["batch", "woreda"], name="one_message_per_woreda")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_product_display()}, {self.woreda}"
+
+    def blockers(self) -> list[str]:
+        """Everything that stops this message from going to real people."""
+        found = []
+        for body in self.bodies.all():
+            found += [problem for problem in body.blockers() if problem not in found]
+        return found
+
+
+class MessageBody(models.Model):
+    """The words of a message in one language."""
+
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="bodies")
+    language = models.CharField(max_length=2, choices=list(LANGUAGES.items()))
+    text = models.TextField()
+    original = models.TextField(help_text="As the system wrote it")
+    pieces = models.JSONField(default=list, help_text="The message texts it was made from")
+    edited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    edited_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["language"]
+        verbose_name_plural = "message bodies"
+        constraints = [
+            models.UniqueConstraint(fields=["message", "language"], name="one_body_per_language")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.message} ({self.get_language_display()})"
+
+    @property
+    def size(self) -> str:
+        return describe(self.text, self.language)
+
+    @property
+    def was_edited(self) -> bool:
+        return self.text != self.original
+
+    def blockers(self) -> list[str]:
+        """An officer's edit doesn't replace the check by a speaker of the language."""
+        pieces = MessageText.objects.filter(pk__in=self.pieces)
+        return blockers(pieces) + too_long(self.text, self.language)
+
+
+def blockers(pieces) -> list[str]:
+    """Why texts made from these pieces can't go to real people yet."""
+    pieces = list({piece.pk: piece for piece in pieces}.values())
+    drafts = sorted(str(piece) for piece in pieces if not piece.is_reviewed)
+    unapproved = sorted(
+        str(p) for p in pieces if p.kind == MessageText.Kind.ACTION and not p.approved_by
+    )
+    found = []
+    if drafts:
+        found.append("Not checked by a speaker yet: " + ", ".join(drafts))
+    if unapproved:
+        found.append("Advice not approved yet: " + ", ".join(unapproved))
+    return found
+
+
+def in_short(problems: list[str]) -> str:
+    """All blockers of many messages in half a sentence, for officers."""
+    found, parts = " ".join(problems), []
+    if "Not checked" in found:
+        parts.append("the words haven't been checked by a speaker")
+    if "not approved" in found:
+        parts.append("the advice hasn't been approved by the agriculture office")
+    if "Too long" in found or "Replace" in found:
+        parts.append("some messages are too long")
+    return " and ".join(parts)
 
 
 def _blanks(names: set[str]) -> str:

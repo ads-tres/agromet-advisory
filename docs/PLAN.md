@@ -87,6 +87,12 @@ Claude Code follows this loop in every session.
 | Maps | Drawn as SVG from simplified boundaries. No map tiles. |
 | Time | Stored in UTC, shown and scheduled in Africa/Addis_Ababa. |
 | Made-up woreda shapes | `load_boundaries --sample` loads rough shapes named after East Shewa's woredas, with codes that start with `SAMPLE`. Loading the real file removes them. |
+| Who does what | Woreda officers check and approve their own woreda. Zone officers check the whole zone and send. Administrators can do everything. |
+| Urgent alerts | They need approval too, on their own sheet above the week's messages. |
+| Changing the words | An officer's edit undoes the approval, and doesn't replace the check by a speaker of the language. |
+| Demo mode | `DEMO_MODE` lets unchecked messages be "sent" to the log. They can never go out as real SMS. |
+| Wrong passwords | After 5 in 15 minutes, that name has to wait 5 minutes. |
+| Browser test | Optional, in `requirements-browser.txt`, because the browser is a big download. GitHub runs it on every pull request. |
 | How messages are put together | A statement, an action and a few words, inside a frame for SMS, voice or radio. Each piece is translated and checked once, instead of 48 whole templates. |
 | Actions | One for each kind of message, taken from EMI's bulletins of 2024 to 2026, with the link. Each still needs an office's approval for the zone. |
 | Words for confidence | Dry forecasts say "the chance of dry weather is high". "No rain, high chance" could be read the wrong way. |
@@ -178,15 +184,15 @@ Branch `step-5-messages`, app `advisories`.
 
 Branch `step-6-dashboard`.
 
-- [ ] Roles: woreda officer (own woreda only), zone officer (whole zone), administrator
-- [ ] A weekly batch made automatically on Mondays at 06:00, moving from Draft to In review, Approved and Sent
-- [ ] This week's page: each woreda's message, why it was made, and its length
-- [ ] Edit, approve, or reject with a reason. The original text is kept.
-- [ ] Official alert form for pest, hail or EMI warnings. The source and its reference are required.
-- [ ] Send page: number of farmers and SMS, then a second confirmation. Refuses Draft translations unless demo mode is on.
-- [ ] A log of who created, edited, approved and sent what, which can't be edited
-- [ ] Zone map of rain against normal
-- [ ] Review and approve work without JavaScript. Repeated failed logins are slowed down.
+- [x] Roles: woreda officer (own woreda only), zone officer (whole zone), administrator
+- [x] A weekly batch made automatically on Mondays at 06:00, moving from Draft to In review, Approved and Sent
+- [x] This week's page: each woreda's message, why it was made, and its length
+- [x] Edit, approve, or reject with a reason. The original text is kept.
+- [x] Official alert form for pest, hail or EMI warnings. The source and its reference are required.
+- [x] Send page: number of farmers and SMS, then a second confirmation. Refuses Draft translations unless demo mode is on.
+- [x] A log of who created, edited, approved and sent what, which can't be edited
+- [x] Zone map of rain against normal
+- [x] Review and approve work without JavaScript. Repeated failed logins are slowed down.
 
 **Done when** a browser test signs in as a zone officer, edits a message, approves the week and sends it to the log; a woreda officer is refused another woreda; and every page is under 100 KB.
 **If a test browser can't be installed,** use Django's test client.

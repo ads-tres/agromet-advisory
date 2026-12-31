@@ -1,0 +1,104 @@
+/* A register, not a set of cards: one ruled row for each woreda, with the week's
+   rain beside the words that describe it. No web fonts, so it opens fast. */
+:root{--field:#2b6b3a;--rain:#1b6ca8;--straw:#f3c93b;--clay:#b3271e;--rule:#c5d1bf;--ground:#e8eee6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:#000;font:14px/1.5 Verdana,"DejaVu Sans","Noto Sans","Noto Sans Ethiopic",Kefa,Nyala,sans-serif}
+a{color:#1d4f2a}
+:focus-visible{outline:3px solid #000;outline-offset:2px;box-shadow:0 0 0 5px var(--straw)}
+.skip{position:absolute;left:-99em}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:1}
+h1{font-size:21px;line-height:1.3;margin:0 0 4px}
+h2{font-size:15px;line-height:1.4;margin:0}
+h3{font-size:14px;margin:16px 0 0}
+.sheet>h2{margin:24px 0 8px}
+p{margin:0 0 10px;max-width:75ch}
+.small,.credit{font-size:12px;color:#3d463a}
+
+.top{background:var(--field);color:#fff;padding:10px 20px;display:flex;flex-wrap:wrap;gap:6px 26px;align-items:baseline}
+.top a,.top .link{color:#fff}
+.name{margin:0;font-weight:bold}.name a{text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+nav a{text-decoration:none;padding:4px 0;border-bottom:3px solid transparent}
+nav a:hover{border-color:#fff}
+nav a[aria-current]{border-color:var(--straw)}
+.who{margin-left:auto;font-size:12px}.who span{margin-right:10px}
+.demo{margin:0;max-width:none;background:var(--straw);padding:6px 20px;font-size:13px}
+
+main{max-width:1200px;margin:0 auto;padding:20px}
+.sheet{background:#fff;padding:20px 24px;margin:0 0 20px;border-top:4px solid var(--field)}
+.sheet.urgent,.sheet.official{border-color:var(--clay)}
+.narrow{background:#fff;max-width:440px;margin:30px auto;padding:24px;border-top:4px solid var(--field)}
+.head{display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between;margin-bottom:14px}
+.dates span{color:#3d463a}.dates span::before{content:"("}.dates span::after{content:")"}
+.summary{text-align:right}.summary p{margin:0 0 8px}
+.hold{background:#fdf3cd;padding:8px 12px;max-width:none}
+.notice{padding:10px 14px;background:#dcead9;max-width:none}
+.notice.error{background:#f7dcd9}
+.after{padding:0 24px}
+
+button,.button{display:inline-block;font:inherit;padding:7px 14px;border:1px solid #000;border-radius:2px;background:#fff;color:#000;text-decoration:none;cursor:pointer}
+button:hover,.button:hover{background:var(--ground)}
+button.main,.button.main{background:var(--field);border-color:var(--field);color:#fff;font-weight:bold}
+button.main:hover,.button.main:hover{background:#1f5029}
+button.link{border:0;background:none;padding:0;text-decoration:underline;color:#1d4f2a}
+form.htmx-request{opacity:.5}
+
+.messages{list-style:none;margin:0;padding:0}
+.message{display:grid;grid-template-columns:150px 200px minmax(0,1fr) 150px;gap:8px 22px;padding:16px 0 14px 14px;border-top:1px solid var(--rule);border-left:6px solid var(--straw)}
+.message.approved{border-left-color:var(--field)}
+.message.rejected{border-left-color:#999}.message.rejected .text{color:#666;text-decoration:line-through}
+.message:target{background:#f6f9f4}
+.place p{color:#3d463a}
+.text{font-size:16px;line-height:1.55;margin:0}
+.text[lang=am]{font-size:17px}
+.words .small{margin:2px 0 12px}
+details summary{cursor:pointer;font-size:12px}
+.why p{font-size:12px;margin:4px 0 0}
+.decide{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.decide form,.decide p{margin:0}.decide button:not(.link),.decide .button{width:100%;text-align:center}
+.no summary{text-align:center;color:var(--clay);font-size:14px;padding:4px}
+.no form{display:grid;gap:6px;margin-top:4px}
+.state{font-weight:bold;color:var(--field)}.rejected .state{color:var(--clay)}
+.silent{border-top:1px solid var(--rule);padding-top:12px}
+
+.strip{width:100%;max-width:200px;display:block;font:9px Verdana,"DejaVu Sans",sans-serif;text-anchor:middle}
+.strip path{stroke:#8a9584;fill:none}
+.strip .rain{fill:var(--rain)}.strip .heavy{fill:var(--clay)}
+.wide .strip{max-width:300px;margin-bottom:14px}
+
+label,legend{display:block;font-weight:bold;margin-bottom:4px}
+input:not([type=checkbox]),select,textarea{font:inherit;font-size:16px;width:100%;padding:8px;border:1px solid #555;border-radius:2px;background:#fff}
+textarea{line-height:1.5}
+.box{margin:0 0 16px;max-width:620px}
+fieldset{border:0;margin:0;padding:0}
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px}
+.choices label,.sure{font-weight:normal;margin:0}
+.half{max-width:200px;display:inline-block;margin-right:20px}
+.over{color:var(--clay);font-weight:bold}
+.sure{margin:16px 0}
+.search{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.search label{margin:0}.search input{width:220px}
+
+table{border-collapse:collapse;width:100%;margin:0 0 14px}
+th,td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top;font-weight:normal}
+thead th,tfoot th,tfoot td{font-weight:bold}
+.n{text-align:right}.n,.when{white-space:nowrap}
+.script{max-width:75ch;font-size:17px;line-height:1.7;border-left:3px solid var(--rule);padding-left:16px}
+
+.weather{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:30px}
+.map{width:100%;height:auto;stroke:#000;stroke-width:.7}
+.r0{fill:#fff}.r1{fill:#a9672a}.r2{fill:#e2b679}.r3{fill:#dfe9d8}.r4{fill:#5a9bcf}
+.legend{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px}
+.legend i{display:inline-block;width:14px;height:14px;border:1px solid #000;vertical-align:-2px;margin-right:6px}
+.legend .r1{background:#a9672a}.legend .r2{background:#e2b679}.legend .r3{background:#dfe9d8}.legend .r4{background:#5a9bcf}
+
+@media (max-width:900px){
+main{padding:12px 0}.sheet{padding:16px}.after{padding:0 16px}.who{margin-left:0}
+.summary{text-align:left}
+.message{grid-template-columns:minmax(0,1fr) 170px;padding-left:12px}
+.words,.decide{grid-column:1/-1}
+.decide{flex-direction:row;flex-wrap:wrap;align-items:center}.decide button:not(.link),.decide .button{width:auto}
+.no[open]{flex-basis:100%}
+.weather{grid-template-columns:minmax(0,1fr)}
+.sheet table{display:block;overflow-x:auto}
+}
+@media (max-width:420px){.message{grid-template-columns:minmax(0,1fr)}.rain{max-width:220px}}
+@media print{.top,.decide,.demo,button,.button{display:none}body{background:#fff}}

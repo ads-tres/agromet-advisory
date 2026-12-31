@@ -22,14 +22,15 @@ PLAIN = str.maketrans(
 )
 
 
+# The most letters a message may have, given the parts above.
+LIMIT = {AMHARIC: 134, OROMO: 160}
+
+
 @dataclass(frozen=True)
 class SmsSize:
     letters: int
     parts: int
-    room: int  # how many letters fit in this many parts
-
-    def __str__(self) -> str:
-        return f"{self.letters} of {self.room} characters, {self.parts} SMS"
+    special: str = ""  # letters that made a Latin-script message need 16 bits
 
 
 def plain(text: str) -> str:
@@ -38,13 +39,28 @@ def plain(text: str) -> str:
 
 
 def measure(text: str) -> SmsSize:
-    if all(letter in BASIC or letter in DOUBLE for letter in text):
-        letters = sum(2 if letter in DOUBLE else 1 for letter in text)
-        single, each = 160, 153
-    else:
+    special = [letter for letter in text if letter not in BASIC and letter not in DOUBLE]
+    if special:
         letters = len(text.encode("utf-16-be")) // 2
         single, each = 70, 67
-    if letters <= single:
-        return SmsSize(letters, 1, single)
-    parts = -(-letters // each)
-    return SmsSize(letters, parts, parts * each)
+    else:
+        letters = sum(2 if letter in DOUBLE else 1 for letter in text)
+        single, each = 160, 153
+    parts = 1 if letters <= single else -(-letters // each)
+    return SmsSize(letters, parts, "".join(dict.fromkeys(special)))
+
+
+def describe(text: str, language: str) -> str:
+    """For example "87 of 134 characters, 2 SMS"."""
+    size = measure(text)
+    return f"{size.letters} of {LIMIT[language]} characters, {size.parts} SMS"
+
+
+def too_long(text: str, language: str) -> list[str]:
+    """A reason not to send when an SMS takes more parts than its language allows."""
+    size = measure(text)
+    if size.parts <= MOST_PARTS[language]:
+        return []
+    if language == OROMO and size.special and size.letters <= LIMIT[OROMO]:
+        return [f"Replace {size.special[:5]}: with it, only 70 characters fit in an SMS."]
+    return [f"Too long: {describe(text, language)}."]

@@ -1,0 +1,31 @@
+{% load dashboard_tags %}<li class="message {{ message.status }}" id="m{{ message.pk }}">
+<div class="place">
+<h2>{{ message.woreda }}</h2>
+<p>{{ message.get_product_display }}</p>
+</div>
+<div class="rain">{% strip forecasts message %}</div>
+<div class="words">
+{% for body in message.bodies.all %}
+<p class="text" lang="{{ body.language }}">{{ body.text }}</p>
+<p class="small">{{ body.get_language_display }}: {{ body.size }}{% if body.was_edited %}, changed by {{ body.edited_by.get_full_name|default:body.edited_by.username }}{% endif %}</p>
+{% endfor %}
+<details class="why"><summary>Why this message?</summary><p>{{ message.reason }}</p></details>
+</div>
+<div class="decide">
+{% if problem %}<p class="notice error" role="alert">{{ problem }}</p>{% endif %}
+{% if message.status == "waiting" %}
+{% if not message.batch.is_sent %}
+<form method="post" action="{% url 'approve' message.pk %}" hx-post="{% url 'approve' message.pk %}" hx-target="#m{{ message.pk }}" hx-swap="outerHTML">{% csrf_token %}<input type="hidden" name="back" value="{{ back }}"><button class="main">Approve</button></form>
+<a class="button" href="{% url 'edit' message.pk %}">Edit</a>
+<details class="no"><summary>Reject</summary>
+<form method="post" action="{% url 'reject' message.pk %}" hx-post="{% url 'reject' message.pk %}" hx-target="#m{{ message.pk }}" hx-swap="outerHTML">{% csrf_token %}<input type="hidden" name="back" value="{{ back }}">
+<label for="reason-{{ message.pk }}">Why?</label><input id="reason-{{ message.pk }}" name="reason" maxlength="300" required><button>Reject</button></form></details>
+{% endif %}
+{% else %}
+<p class="state">{{ message.get_status_display }}</p>
+<p class="small">{{ message.decided_by.get_full_name|default:message.decided_by.username }}, {{ message.decided_at|date:"j F, H:i" }}{% if message.rejection_reason %}: {{ message.rejection_reason }}{% endif %}</p>
+{% if not message.batch.is_sent %}<form method="post" action="{% url 'reopen' message.pk %}" hx-post="{% url 'reopen' message.pk %}" hx-target="#m{{ message.pk }}" hx-swap="outerHTML">{% csrf_token %}<input type="hidden" name="back" value="{{ back }}"><button class="link">Take back</button></form>{% endif %}
+{% endif %}
+</div>
+</li>
+{% if changed %}{% include "dashboard/_summary.html" with batch=message.batch %}{% endif %}

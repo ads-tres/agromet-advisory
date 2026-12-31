@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Add an official warning{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>Add an official warning</h1>
+<p>Only for warnings that an office has already issued, such as the bureau of agriculture, MoA, EIAR or EMI. This service never predicts hail or names a pest by itself.</p>
+<form method="post" class="form">{% csrf_token %}
+{% for error in form.non_field_errors %}<p class="notice error" role="alert">{{ error }}</p>{% endfor %}
+{% for field in form %}{% if field.name != "am" and field.name != "om" %}
+<div class="box{% if field.name == 'start' or field.name == 'end' %} half{% endif %}">
+{% if field.name == "woredas" %}<fieldset><legend>{{ field.label }}</legend><div class="choices">{% for choice in field %}<label>{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}</div></fieldset>
+{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}
+{% if field.help_text %}<p class="small">{{ field.help_text }}</p>{% endif %}
+{% for error in field.errors %}<p class="notice error" role="alert">{{ error }}</p>{% endfor %}
+</div>
+{% endif %}{% endfor %}
+<h2>The message</h2>
+<p class="small">Name the area, the days, one thing to do and who issued the warning.</p>
+{% for box in boxes %}{% include "dashboard/_box.html" %}{% endfor %}
+<p class="buttons"><button class="main">Add the warning</button> <a class="button" href="/">Cancel</a></p>
+</form>
+</section>
+{% endblock %}

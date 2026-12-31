@@ -26,6 +26,12 @@ MONTHS = {
     ],
 }
 
+# The months as they're written in English, for the dashboard.
+ENGLISH_MONTHS = [
+    *("Meskerem", "Tikimt", "Hidar", "Tahsas", "Tir", "Yekatit", "Megabit"),
+    *("Miyazya", "Ginbot", "Sene", "Hamle", "Nehase", "Pagume"),
+]
+
 
 def ethiopian(day: date) -> tuple[int, int, int]:
     """(year, month, day) in the Ethiopian calendar."""
@@ -82,3 +88,18 @@ def join(words: Sequence[str], language: str) -> str:
         return "".join(words)
     comma, last = ("፣ ", " እና ") if language == AMHARIC else (", ", " fi ")
     return comma.join(words[:-1]) + last + words[-1]
+
+
+def english_ethiopian_range(start: date, end: date) -> str:
+    """For example "15 to 21 Sene 2018"."""
+    year, month, day = ethiopian(start)
+    last_year, last_month, last_day = ethiopian(end)
+    last = f"{last_day} {ENGLISH_MONTHS[last_month - 1]} {last_year}"
+    if start == end:
+        return last
+    first = str(day)
+    if (month, year) != (last_month, last_year):
+        first += f" {ENGLISH_MONTHS[month - 1]}"
+    if year != last_year:
+        first += f" {year}"
+    return f"{first} to {last}"

@@ -38,6 +38,8 @@ INSTALLED_APPS = [
     "django.contrib.gis",
     "django_celery_beat",
     # Project apps
+    "audit",
+    "dashboard",
     "geo",
     "climate",
     "advisories",
@@ -71,6 +73,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "dashboard.context.demo",
             ],
         },
     },
@@ -95,6 +98,10 @@ USE_TZ = True
 # The zone the service covers. Applied with: python manage.py set_demo_zone
 DEMO_ZONE = env("DEMO_ZONE", default="East Shewa")
 
+# In demo mode, messages that nobody has checked yet can be "sent" to the log.
+# They can never go out as real SMS.
+DEMO_MODE = env.bool("DEMO_MODE", default=False)
+
 # "open-meteo" (demo only), "emi" (once there's a data agreement) or "sample".
 FORECAST_SOURCE = env("FORECAST_SOURCE", default="open-meteo")
 
@@ -114,6 +121,12 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "home"
+LOGOUT_REDIRECT_URL = "login"
+# Refuses to try a password after too many failures; see dashboard/throttle.py.
+AUTHENTICATION_BACKENDS = ["dashboard.throttle.ThrottledBackend"]
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Celery: scheduled data pulls and message sending.
@@ -128,6 +141,14 @@ CELERY_BEAT_SCHEDULE = {
     "Fetch the forecast every morning": {
         "task": "climate.fetch_forecast",
         "schedule": crontab(hour=5, minute=30),
+    },
+    "Make the weekly messages every Monday": {
+        "task": "advisories.make_weekly_messages",
+        "schedule": crontab(hour=6, minute=0, day_of_week="monday"),
+    },
+    "Look for urgent alerts every morning": {
+        "task": "advisories.make_alerts",
+        "schedule": crontab(hour=6, minute=10),
     },
     "Update rainfall every Sunday": {
         "task": "climate.update_rainfall",

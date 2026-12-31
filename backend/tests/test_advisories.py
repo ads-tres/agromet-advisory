@@ -21,14 +21,6 @@ TODAY = date(2026, 6, 22)
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture
-def demo(sample_zone, settings):
-    settings.DEMO_DATE = TODAY
-    call_command("load_sample_weather", stdout=StringIO())
-    call_command("load_sample_calendar", stdout=StringIO())
-    call_command("load_message_texts", stdout=StringIO())
-
-
 def test_first_settings_are_a_draft_with_sources():
     draft = ThresholdSet.objects.get(in_use=True)
     assert (draft.heavy_rain_mm, draft.onset_total_mm, draft.dry_spell_days) == (30, 20, 7)

@@ -1,9 +1,12 @@
+from datetime import date
 from io import StringIO
+from types import SimpleNamespace
 
 import pytest
 from django.core.management import call_command
 
-from geo.models import Zone
+from dashboard.models import Officer
+from geo.models import Woreda, Zone
 
 
 @pytest.fixture(autouse=True)
@@ -20,6 +23,9 @@ def _settings_do_not_come_from_env_file(settings):
     """A developer's .env must not change what the tests see."""
     settings.DEMO_DATE = None
     settings.DEMO_ZONE = "East Shewa"
+    settings.DEMO_MODE = False
+    # Fast instead of safe, because tests make many accounts.
+    settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
     settings.FORECAST_SOURCE = "sample"
 
 
@@ -29,3 +35,28 @@ def sample_zone(db):
     call_command("load_boundaries", sample=True, stdout=StringIO())
     call_command("set_demo_zone", zone="East Shewa", stdout=StringIO())
     return Zone.objects.get()
+
+
+@pytest.fixture
+def demo(sample_zone, settings):
+    """East Shewa on Monday 22 June 2026, with made-up weather, a calendar and message texts."""
+    settings.DEMO_DATE = date(2026, 6, 22)
+    for command in ("load_sample_weather", "load_sample_calendar", "load_message_texts"):
+        call_command(command, stdout=StringIO())
+    call_command("fetch_forecast", source="sample", stdout=StringIO())
+    return sample_zone
+
+
+@pytest.fixture
+def officers(sample_zone, django_user_model):
+    """A zone officer, a woreda officer for Boset, and an administrator."""
+
+    def add(name, role, **place):
+        user = django_user_model.objects.create_user(name, password="a-long-password")
+        return Officer.objects.create(user=user, role=role, **place).user
+
+    return SimpleNamespace(
+        zone=add("zone", "zone", zone=sample_zone),
+        boset=add("boset", "woreda", woreda=Woreda.objects.get(name_en="Boset")),
+        admin=add("admin", "admin"),
+    )
