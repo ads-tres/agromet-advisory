@@ -1,0 +1,32 @@
+kind,key,meaning,am,om,source,source_url
+statement,heavy_rain,heavy rain is expected on {days},{days} ከባድ ዝናብ ይጠበቃል,{days} rooba cimaatu eegama,,
+statement,rain_onset,the {season} rains start on {days},የ{season} ዝናብ {days} ባሉት ቀናት ይጀምራል,Roobni {season} {days} ni jalqaba,,
+statement,rain_onset_wait,"it rains on {days}, but dry days follow",{days} ዝናብ ይኖራል፤ ከዚያ ግን ደረቅ ቀናት ይከተላሉ,"{days} ni rooba, booda ni goga",,
+statement,dry_spell,no rain is expected {days},{days} ዝናብ አይጠበቅም,{days} roobni hin eegamu,,
+statement,harvest_window,it stays dry {days},{days} ዝናብ አይኖርም,{days} roobni hin jiru,,
+statement,outlook_dry,not much rain is expected this week,በዚህ ሳምንት ብዙ ዝናብ አይጠበቅም,Torban kana roobni baay'een hin eegamu,,
+statement,outlook_mixed,this week rain is expected on {days},በዚህ ሳምንት {days} ዝናብ ይጠበቃል,Torban kana {days} ni rooba,,
+statement,outlook_wet,this week rain is expected on {count} days,በዚህ ሳምንት {count} ቀናት ዝናብ ይጠበቃል,Torban kana guyyoota {count} ni rooba,,
+action,heavy_rain,Clean and repair the drainage channels.,የውሃ መውረጃ ቦዮችን ያጽዱ፤ ይጠግኑ።,"Boo'oo bishaanii qulqulleessaa, suphaa.",EMI ten-day bulletin 11-20 June 2026 (section 1.4),https://www.ethiomet.gov.et/documents/725/TEN_DAY_June_11_20_2026_AGROMETEOROLOGICAL_BULLETINN.pdf
+action,rain_onset,Prepare the land and sow on time.,ማሳ አዘጋጅተው በወቅቱ ይዝሩ።,"Lafa qopheessaa, yeroon facaasaa.",EMI ten-day bulletin 11-20 June 2026 (section 1.4),https://www.ethiomet.gov.et/documents/725/TEN_DAY_June_11_20_2026_AGROMETEOROLOGICAL_BULLETINN.pdf
+action,rain_onset_wait,"Prepare the land, and wait with sowing.",ማሳ ያዘጋጁ፤ ለመዝራት ግን ይጠብቁ።,"Lafa qopheessaa, facaasuuf eegaa.",Guide to the use of weather and climate (on EMI's website): sow once rain has continued,https://www.ethiomet.gov.et/documents/19/irish_aid___i__climate_guide.pdf
+action,dry_spell,Use water and soil moisture sparingly.,ውሃንና የአፈር እርጥበትን በቁጠባ ይጠቀሙ።,Bishaanii fi jiidha biyyee qusadhaa.,EMI ten-day bulletin 11-20 June 2024 (section 2.2),https://www.ethiomet.gov.et/documents/158/11-20__june_2024.pdf
+action,harvest_window,Harvest and store ripe crops on time.,የደረሰ ሰብልን በወቅቱ ሰብስበው ያከማቹ።,"Midhaan gahe yeroon haamaa, kuusaa.",EMI ten-day bulletin 1-10 October 2024 (names East Shewa),https://www.ethiomet.gov.et/products/dekadal-agromet-bulletin/ten-days-agromet-bulletine-october-2024/
+action,outlook_dry,Use water sparingly.,ውሃን በቁጠባ ይጠቀሙ።,Bishaan qusadhaa.,EMI ten-day bulletin 11-20 June 2025,https://www.ethiomet.gov.et/products/dekadal-agromet-bulletin/ten-day-agromet-bulletin-11-20-june-2025/
+action,outlook_mixed,Collect and store rainwater.,የዝናብ ውሃ ያጠራቅሙ።,Bishaan roobaa kuusaa.,EMI ten-day bulletin 1-10 October 2024,https://www.ethiomet.gov.et/products/dekadal-agromet-bulletin/ten-days-agromet-bulletine-october-2024/
+action,outlook_wet,Drain standing water from the fields.,ማሳ ላይ የተኛ ውሃን ያስወግዱ።,Bishaan maasii keessa ciise baasaa.,EMI ten-day bulletin 11-20 August 2025,https://www.ethiomet.gov.et/products/dekadal-agromet-bulletin/ten-day-agromet-bulletin-11-20-august-2025/
+word,rain_possible,the chance of rain is medium,የመዝነብ ዕድሉ መካከለኛ,carraa gidduu,,
+word,rain_likely,the chance of rain is high,የመዝነብ ዕድሉ ከፍተኛ,carraa guddaa,,
+word,rain_very_likely,the chance of rain is very high,የመዝነብ ዕድሉ በጣም ከፍተኛ,carraa ol'aanaa,,
+word,dry_possible,the chance of dry weather is medium,ደረቅ የመሆን ዕድሉ መካከለኛ,carraan goguu gidduu,,
+word,dry_likely,the chance of dry weather is high,ደረቅ የመሆን ዕድሉ ከፍተኛ,carraan goguu guddaa,,
+word,dry_very_likely,the chance of dry weather is very high,ደረቅ የመሆን ዕድሉ በጣም ከፍተኛ,carraan goguu ol'aanaa,,
+word,sms_official,Meteorology (as the sender),ሚቲዎሮሎጂ,Meetiroloojii,,
+word,sms_demo,Only a test,ለሙከራ ብቻ,Yaalii qofa,,
+word,voice_official,This information is from the Ethiopian Meteorological Institute.,መረጃው የኢትዮጵያ ሚቲዎሮሎጂ ኢንስቲትዩት ነው።,Odeeffannoon kun kan Inistiitiyuutii Meetiroloojii Itoophiyaati.,,
+word,voice_demo,This is a test. It is not an official forecast.,ይህ ለሙከራ የተዘጋጀ ነው፤ ይፋዊ ትንበያ አይደለም።,"Kun yaalii dha, raaga ofiisaa miti.",,
+frame,sms,{woreda}: {statement} ({confidence}). {action} -{source},{woreda}፦ {statement} ({confidence})። {action} -{source},{woreda}: {statement} ({confidence}). {action} -{source},,
+frame,voice,"Hello. This is a weather message for the farmers of {woreda} woreda. {statement}, {confidence}. {action} {source} Thank you.",ጤና ይስጥልኝ። ይህ ለ{woreda} ወረዳ አርሶ አደሮች የተላከ የአየር ሁኔታ መልእክት ነው። {statement}፤ {confidence} ነው። {action} {source} እናመሰግናለን።,"Akkam jirtu. Kun ergaa haala qilleensaa qonnaan bultoota aanaa {woreda}tiif ergame dha. {statement}, {confidence} dha. {action} {source} Galatoomaa.",,
+frame,radio_opening,Greetings to the farmers of {zone} zone. Here is this week's weather.,እንደምን ሰነበታችሁ የ{zone} ዞን አርሶ አደሮች። የዚህ ሳምንት የአየር ሁኔታ እንደሚከተለው ነው።,Nagaa keessan qonnaan bultoota godina {zone}. Haalli qilleensaa torban kanaa akka armaan gadiiti.,,
+frame,radio_line,"{woreda}: {statement}, {confidence}. {action}",{woreda}፦ {statement}፤ {confidence} ነው። {action},"{woreda}: {statement}, {confidence} dha. {action}",,
+frame,radio_closing,{source} Thank you for listening.,{source} ስላዳመጣችሁ እናመሰግናለን።,{source} Waan nu dhaggeeffattaniif galatoomaa.,,

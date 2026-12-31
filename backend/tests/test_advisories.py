@@ -26,6 +26,7 @@ def demo(sample_zone, settings):
     settings.DEMO_DATE = TODAY
     call_command("load_sample_weather", stdout=StringIO())
     call_command("load_sample_calendar", stdout=StringIO())
+    call_command("load_message_texts", stdout=StringIO())
 
 
 def test_first_settings_are_a_draft_with_sources():
@@ -126,7 +127,9 @@ def test_a_demo_shows_every_june_message(demo):
     for woreda in Woreda.objects.for_farmers():
         out = StringIO()
         call_command("explain_advisories", woreda=woreda.code, stdout=out)
-        texts[woreda.name_en] = out.getvalue().splitlines()[-1]
+        lines = out.getvalue().splitlines()
+        texts[woreda.name_en] = next(line for line in lines if "farmers would get" in line)
+        assert sum("Afaan Oromo, " in line for line in lines) >= 1  # the message itself
     together = " ".join(texts.values())
     for product in ("heavy_rain", "rain_onset", "dry_spell", "weekly_outlook"):
         assert product in together

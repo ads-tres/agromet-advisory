@@ -9,8 +9,9 @@ Claude Code: add an item when you find something new. Don't remove items; tick t
 - [ ] **Confirm the demo zone** (by January 5). The plan uses East Shewa, Oromia. To change it, set `DEMO_ZONE` in `.env`. Everything local depends on it.
 - [ ] **Open an AfroMessage account** (apply by January 5). Ask for an API token, a sender name and the price per SMS in birr. They go in `.env` as `AFROMESSAGE_API_TOKEN`, `AFROMESSAGE_SENDER` and `SMS_PRICE_BIRR`. You need this to show a real SMS arriving in the meeting, and approval may take time.
 - [ ] **Create a Telegram bot** with @BotFather (by January 10). The token goes in `.env` as `TELEGRAM_BOT_TOKEN`.
-- [ ] **Have the messages checked** (by January 18) by a fluent Amharic speaker and a fluent Afaan Oromo speaker, ideally from the zone. The drafts will be in `docs/translations.md`. Claude's drafts will contain mistakes, so they can't go to real people until this is done.
+- [ ] **Have the messages checked** (by January 18) by a fluent Amharic speaker and a fluent Afaan Oromo speaker, ideally from the zone. The drafts are in [translations.md](translations.md), with a column for corrections. Claude's drafts will contain mistakes, so they can't go to real people until this is done.
 - [ ] **Get the zone's crop calendar** (by January 18) from the zone or regional agriculture office, with the name of the person who approves it. Until then, planting and harvest dates are only a sample.
+- [ ] **Get the eight actions approved** (by January 18) by the same office. They come from EMI's bulletins, for example "clean and repair the drainage channels" before heavy rain. They're in the admin under Advisories, Message texts, kind Action. Fill in who approved each one.
 - [ ] **Rehearse** (by January 25) with `docs/DEMO.md`, in front of someone who hasn't seen it, with the internet off.
 - [ ] **List the phone numbers for the demo** (before the meeting) in `.env` as `SMS_ALLOWED_NUMBERS`: yours, and those of the officials you'll meet, if they agree. No other number can receive a real SMS.
 - [ ] **Choose a licence, or make the repo private** (before the pitch). The code is public, but without a licence nobody is allowed to reuse it. Apache 2.0 suits a tool you want government to adopt.
@@ -23,7 +24,7 @@ Claude Code: add an item when you find something new. Don't remove items; tick t
 
 - [ ] A server in Ethiopia
 - [ ] Registration with the Ethiopian Communications Authority as a data controller, and a lawyer's check of the consent wording
-- [ ] An agreement with EMI for its forecasts, and its approval of the rule settings (in the admin under Advisories, Rule settings): heavy rain, start of the rains, dry spells, and what counts as likely
+- [ ] An agreement with EMI for its forecasts, and its approval of the rule settings (in the admin under Advisories, Rule settings): heavy rain, start of the rains, dry spells, and what counts as likely. A guide on EMI's own website uses a stricter start of the rains: 20 mm in 3 days, then no 8 dry days in a row in the next 30. Ask which one they prefer; it's a setting
 - [ ] An agreement with the regional agriculture bureau for the pilot
 
 ## Only if Claude Code runs in the cloud

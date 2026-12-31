@@ -142,6 +142,14 @@ class Advisory:
         """Urgent alerts go out on the day, the rest once a week."""
         return self.product == Product.HEAVY_RAIN
 
+    @property
+    def is_dry(self) -> bool:
+        """Whether the confidence is about dry weather. Otherwise it's about rain."""
+        return (
+            self.product in (Product.DRY_SPELL, Product.HARVEST_WINDOW)
+            or self.action == "outlook_dry"
+        )
+
 
 @dataclass(frozen=True)
 class Finding:
