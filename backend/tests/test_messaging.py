@@ -72,8 +72,8 @@ def approved(demo, officers, checked):
 
 
 @pytest.fixture
-def gateway(monkeypatch) -> FakeGateway:
-    fake = FakeGateway()
+def gateway(monkeypatch, settings) -> FakeGateway:
+    fake, settings.SMS_PER_SECOND = FakeGateway(), 10_000
     monkeypatch.setattr(tasks, "get_gateway", lambda: fake)
     monkeypatch.setattr(sending, "get_gateway", lambda: fake)
     return fake
@@ -165,6 +165,55 @@ def test_stuck_messages_are_picked_up_but_not_a_day_later(farmers, send, gateway
     late = farmers[1].outbound.get()
     assert (late.status, late.note) == ("skipped", "Too late to be useful.")
     assert farmers[2].outbound.get().status == "unsure"  # it may have been sent
+
+
+def test_when_the_company_cannot_be_reached_the_rest_waits(farmers, send, gateway):
+    gateway.problems = {NUMBERS[1]: TryLater("No connection")}
+    send()
+    assert [to for to, _ in gateway.sent] == [NUMBERS[0]]
+    assert OutboundMessage.objects.filter(status="queued").count() == 2
+    gateway.problems = {}
+    assert tasks.send_waiting() == 2
+    assert sorted(to for to, _ in gateway.sent) == NUMBERS
+
+
+def test_alerts_go_before_weekly_messages(farmers, approved, officers, gateway):
+    boset = Woreda.objects.filter(name_en="Boset")
+    words = {"om": "Akeekkachiisa", "am": "ማስጠንቀቂያ"}
+    warning = workflow.add_official_warning(
+        officers.zone, approved.zone, boset, "hail", "EMI", "No. 5", TODAY, TODAY, words
+    )
+    workflow.approve_waiting(warning, officers.zone, boset)
+    for batch in (approved, warning):
+        batch.status = "sent"
+        batch.save()
+        queue(batch)
+    assert tasks.send_waiting() == 6
+    texts = [text for _, text in gateway.sent]
+    assert set(texts[:3]) == set(words.values())
+
+
+def test_only_one_worker_sends_at_a_time(farmers, send, gateway, monkeypatch):
+    from contextlib import nullcontext
+
+    batch = send()
+    OutboundMessage.objects.update(status="queued")
+    monkeypatch.setattr(tasks, "only_one", lambda name: nullcontext(False))
+    assert tasks.send_batch(batch.pk) == 0
+    assert len(gateway.sent) == 3  # only the first time
+
+
+def test_the_speed_limit_is_only_for_real_messages(farmers, send, gateway, monkeypatch, settings):
+    settings.SMS_PER_SECOND = 4
+    pauses = []
+    monkeypatch.setattr(tasks.time, "sleep", pauses.append)
+    batch = send()
+    assert pauses == [0.25] * 3
+    pauses.clear()
+    OutboundMessage.objects.update(status="queued")
+    monkeypatch.setattr(tasks, "get_gateway", LogGateway)
+    tasks.send_batch(batch.pk)
+    assert pauses == [0] * 3
 
 
 def test_farmers_who_stop_get_nothing_more(farmers, approved, gateway):

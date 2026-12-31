@@ -10,33 +10,29 @@ It is built as a last-mile delivery tool for existing government programs, not a
 
 Django 5.2 (LTS) with GeoDjango · PostgreSQL with PostGIS · Django Ninja API · Celery and Redis · Docker Compose
 
-## Run it with Docker
+## See the demo
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/), or Docker with Compose on Linux.
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-The first start prepares the database. Then, in a second terminal:
+The first start takes a while and prepares the database. When it's running, open a second terminal in the same folder:
 
 ```bash
-docker compose exec web python manage.py createsuperuser
-docker compose exec web python manage.py load_boundaries --sample
-docker compose exec web python manage.py set_demo_zone
-docker compose exec web python manage.py load_sample_weather
-docker compose exec web python manage.py load_sample_calendar
-docker compose exec web python manage.py load_message_texts
-docker compose exec web python manage.py seed_demo_farmers
-docker compose exec web python manage.py fetch_forecast --source sample
-docker compose exec web python manage.py make_messages
+docker compose exec web python manage.py setup_demo
 ```
 
-The sample shapes and weather are made up. The commands for the real data are under "Real data" below.
+It prints three user names with passwords. Open http://localhost:8000/ and sign in as `zone`. You'll see the messages for ten woredas in East Shewa, as if it were 22 June 2026, when the main rains begin.
 
-- Officers' pages: http://localhost:8000/
-- Admin: http://localhost:8000/admin/
-- API docs: http://localhost:8000/api/docs. Totals for ministry systems are at `/api/reach`, with a key from `REACH_API_KEY`
-- Health check: http://localhost:8000/api/health
+- Approve the messages, then choose "Go to sending". Nothing leaves your computer: the messages are only written to the log.
+- What to show and say in a meeting is in [docs/DEMO.md](docs/DEMO.md), and pictures of every page are in [docs/screenshots](docs/screenshots/README.md).
+- `docker compose exec web python manage.py rehearse_demo` walks through everything once and puts it back.
+- `docker compose exec web python manage.py setup_demo --start-over` takes back this week's messages, so you can show it again.
+
+The admin is at http://localhost:8000/admin/ and the API at http://localhost:8000/api/docs. Totals for ministry systems are at `/api/reach`, with a key from `REACH_API_KEY`. The Telegram bot starts only with a token: see `.env.example`.
 
 ## Run it without Docker
 
@@ -45,19 +41,16 @@ On Ubuntu 24.04, one script installs PostGIS, GDAL, Redis and the Python package
 ```bash
 bash scripts/setup-ubuntu.sh
 cd backend && source .venv/bin/activate
+python manage.py setup_demo
 python manage.py runserver
 celery -A config worker -l info   # in a second terminal
 ```
 
 On another system, install Python 3.12+, PostgreSQL 16 with PostGIS 3, GDAL and Redis yourself, and use `localhost` in `.env` in place of `db` and `redis`.
 
-The Telegram bot starts only with a token: see `.env.example`.
-
-To add an officer, open the admin, add a user, and then add an officer with that user's role and place.
-
 ## Real data
 
-These need normal internet. Run each with `docker compose exec web` in front. All of them can be stopped and run again.
+In `.env`, set `FORECAST_SOURCE=open-meteo`, leave `DEMO_DATE` empty, and start Docker again. The commands need normal internet. Run each with `docker compose exec web` in front. All of them can be stopped and run again.
 
 ```bash
 python /data/fetch_boundaries.py         # then run the load_boundaries command it prints
@@ -68,7 +61,9 @@ python manage.py fetch_forecast          # Open-Meteo, for the demo only
 python manage.py forecast_check          # how often past forecasts were right
 ```
 
-The forecast is then fetched every morning at 05:30, and rainfall every Sunday.
+Start with an empty database for this (`docker compose down --volumes` deletes the old one), because made-up farmers can't move to the real woredas. The forecast is then fetched every morning at 05:30, and rainfall every Sunday.
+
+To add an officer, open the admin, add a user, and then add an officer with that user's role and place.
 
 ## Checks
 

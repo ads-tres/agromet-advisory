@@ -42,6 +42,7 @@ button.main:hover,.button.main:hover{background:#1f5029}
 button.link{border:0;background:none;padding:0;text-decoration:underline;color:#1d4f2a}
 .danger{color:var(--clay);border-color:var(--clay)}
 .buttons{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sheet>.buttons{margin-top:18px}
 form.htmx-request{opacity:.5}
 
 .messages{list-style:none;margin:0;padding:0}

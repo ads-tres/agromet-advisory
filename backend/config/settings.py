@@ -110,7 +110,7 @@ DEMO_ZONE = env("DEMO_ZONE", default="East Shewa")
 # the numbers in SMS_ALLOWED_NUMBERS. An empty list sends nothing.
 SMS_BACKEND = env("SMS_BACKEND", default="log")
 SMS_ALLOWED_NUMBERS = env.list("SMS_ALLOWED_NUMBERS", default=[])
-SMS_RATE_LIMIT = env("SMS_RATE_LIMIT", default="5/s")  # for each worker
+SMS_PER_SECOND = env.float("SMS_PER_SECOND", default=5)  # ask the SMS company what it allows
 SMS_PRICE_BIRR = Decimal(env("SMS_PRICE_BIRR")) if env("SMS_PRICE_BIRR", default="") else None
 AFROMESSAGE_API_TOKEN = env("AFROMESSAGE_API_TOKEN", default="")
 AFROMESSAGE_SENDER = env("AFROMESSAGE_SENDER", default="")
@@ -191,12 +191,16 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 # Production security settings, active whenever DEBUG is off.
+# Not switched on by themselves, because they'd also bind other sites on the same
+# domain: HSTS for subdomains (W005) and browser preloading (W021).
+SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = env.bool("DJANGO_SECURE_SSL_REDIRECT", default=True)
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = env.int("DJANGO_SECURE_HSTS_SECONDS", default=0)
+    # Browsers remember for a day to use https. Raise it once the site runs well.
+    SECURE_HSTS_SECONDS = env.int("DJANGO_SECURE_HSTS_SECONDS", default=86400)
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # Phone numbers never reach a log line or an error page; see farmers/privacy.py.

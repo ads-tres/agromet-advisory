@@ -7,4 +7,4 @@ class DashboardConfig(AppConfig):
     verbose_name = "Officers"
 
     def ready(self):
-        from . import throttle  # noqa: F401  (listens for failed logins)
+        from . import checks, throttle  # noqa: F401  (they register themselves)

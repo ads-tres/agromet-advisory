@@ -19,6 +19,10 @@ RUN if [ "$INSTALL_DEV" = "true" ]; then pip install -r requirements-dev.txt; \
 
 COPY . .
 
+# Gather the styles and scripts for a real server. The settings are only for this step.
+RUN DJANGO_SECRET_KEY=build PHONE_KEY=build DATABASE_URL=postgis://build@build/build \
+    python manage.py collectstatic --noinput
+
 RUN useradd --create-home --uid 1000 app && chown -R app:app /app
 USER app
 

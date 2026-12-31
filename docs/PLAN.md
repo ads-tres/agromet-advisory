@@ -87,6 +87,9 @@ Claude Code follows this loop in every session.
 | Maps | Drawn as SVG from simplified boundaries. No map tiles. |
 | Time | Stored in UTC, shown and scheduled in Africa/Addis_Ababa. |
 | Made-up woreda shapes | `load_boundaries --sample` loads rough shapes named after East Shewa's woredas, with codes that start with `SAMPLE`. Loading the real file removes them. |
+| Speed of sending | One sender goes through the queue, 5 a second for real SMS (`SMS_PER_SECOND`), warnings and alerts first. Celery's own limit ran at a quarter of the speed it was given. |
+| Example settings | `.env.example` starts the demo: made-up weather, set on 22 June 2026, nothing sent. The README says what to change for real data. |
+| Demo people | Their names end in "(demo)", and the pest photo is a drawing that says so. |
 | What counts as reached | Only the weekly message, so that one message is one farmer. "Sent" includes the ones that failed afterwards. |
 | Small groups | Any number from 1 to 4 is shown as "under 5", in the table, the bars, the download and the API. |
 | Answers in a demo | In demo mode the made-up farmers seem to get the message and answer a few seconds after sending. Real farmers' numbers are never made up. |
@@ -271,12 +274,12 @@ Branch `step-10-reach`.
 
 Branch `step-11-demo`.
 
-- [ ] `manage.py setup_demo`: one command that loads the zone, weather, farmers, users and this week's messages, and prints the new passwords once. Safe to run again.
-- [ ] The whole demo works with no internet, using saved weather, because meeting rooms often have a poor connection
-- [ ] `docs/DEMO.md`: a five-minute script with what to click, what to say, and answers to likely questions (how this differs from EMI and ATI, who owns the data, what it costs)
-- [ ] Screenshots of every page in `docs/screenshots/`
-- [ ] `docs/ARCHITECTURE.md`: one page on how data flows and where personal data is kept
-- [ ] Security: `manage.py check --deploy` is clean, no known problems in the packages, no secrets in the git history
+- [x] `manage.py setup_demo`: one command that loads the zone, weather, farmers, users and this week's messages, and prints the new passwords once. Safe to run again.
+- [x] The whole demo works with no internet, using saved weather, because meeting rooms often have a poor connection
+- [x] `docs/DEMO.md`: a five-minute script with what to click, what to say, and answers to likely questions (how this differs from EMI and ATI, who owns the data, what it costs)
+- [x] Screenshots of every page in `docs/screenshots/`
+- [x] `docs/ARCHITECTURE.md`: one page on how data flows and where personal data is kept
+- [x] Security: `manage.py check --deploy` is clean, no known problems in the packages, no secrets in the git history
 - [ ] Start from a fresh clone and follow only the README
 
 **Done when** the fresh clone reaches a sent demo message by following the README alone.
