@@ -71,6 +71,7 @@ EXAMPLE = settings.BASE_DIR.parent / ".env.example"
         ({}, True),
         ({"DJANGO_DEBUG": "False", "PHONE_KEY": ""}, False),
         ({"DJANGO_DEBUG": "False", "PHONE_KEY": "a long random text"}, True),
+        ({"DEMO_MODE": "", "DEMO_DATE": "", "FORECAST_SOURCE": "open-meteo"}, True),
     ],
 )
 def test_the_example_settings_start_the_app(changes, works):

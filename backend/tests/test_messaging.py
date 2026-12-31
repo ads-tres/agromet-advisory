@@ -24,6 +24,7 @@ from messaging.delivery import deliver, queue
 from messaging.gateways import AfroMessage, LogGateway, NotAllowed, Refused, TryLater, Unsure
 from messaging.models import InboundMessage, OutboundMessage
 from messaging.replies import receive
+from telegram_bot.tasks import tell_agents
 
 TODAY = date(2026, 6, 22)
 NUMBERS = ["+251911000001", "+251911000002", "+251911000003"]
@@ -72,8 +73,8 @@ def approved(demo, officers, checked):
 
 
 @pytest.fixture
-def gateway(monkeypatch) -> FakeGateway:
-    fake = FakeGateway()
+def gateway(monkeypatch, settings) -> FakeGateway:
+    fake, settings.SMS_PER_SECOND = FakeGateway(), 10_000
     monkeypatch.setattr(tasks, "get_gateway", lambda: fake)
     monkeypatch.setattr(sending, "get_gateway", lambda: fake)
     return fake
@@ -165,6 +166,77 @@ def test_stuck_messages_are_picked_up_but_not_a_day_later(farmers, send, gateway
     late = farmers[1].outbound.get()
     assert (late.status, late.note) == ("skipped", "Too late to be useful.")
     assert farmers[2].outbound.get().status == "unsure"  # it may have been sent
+
+
+def test_when_the_company_cannot_be_reached_the_rest_waits(farmers, send, gateway):
+    gateway.problems = {NUMBERS[1]: TryLater("No connection")}
+    send()
+    assert [to for to, _ in gateway.sent] == [NUMBERS[0]]
+    assert OutboundMessage.objects.filter(status="queued").count() == 2
+    gateway.problems = {}
+    assert tasks.send_waiting() == 2
+    assert sorted(to for to, _ in gateway.sent) == NUMBERS
+
+
+def test_alerts_go_before_weekly_messages(farmers, approved, officers, gateway):
+    boset = Woreda.objects.filter(name_en="Boset")
+    words = {"om": "Akeekkachiisa", "am": "ማስጠንቀቂያ"}
+    warning = workflow.add_official_warning(
+        officers.zone, approved.zone, boset, "hail", "EMI", "No. 5", TODAY, TODAY, words
+    )
+    workflow.approve_waiting(warning, officers.zone, boset)
+    for batch in (approved, warning):
+        batch.status = "sent"
+        batch.save()
+        queue(batch)
+    assert tasks.send_waiting() == 6
+    texts = [text for _, text in gateway.sent]
+    assert set(texts[:3]) == set(words.values())
+
+
+def test_only_one_worker_sends_at_a_time(farmers, send, gateway, monkeypatch):
+    from contextlib import nullcontext
+
+    batch = send()
+    OutboundMessage.objects.update(status="queued")
+    monkeypatch.setattr(tasks, "only_one", lambda name: nullcontext(False))
+    assert tasks.send_batch(batch.pk) == 0
+    assert len(gateway.sent) == 3  # only the first time
+
+
+def test_the_speed_limit_is_only_for_real_messages(farmers, send, gateway, monkeypatch, settings):
+    settings.SMS_PER_SECOND = 0.1  # one every 10 seconds, minus the time that sending took
+    pauses = []
+    monkeypatch.setattr(tasks.time, "sleep", pauses.append)
+    batch = send()
+    assert len(pauses) == 3
+    assert all(8 < pause < 10 for pause in pauses)
+    pauses.clear()
+    OutboundMessage.objects.update(status="queued")
+    monkeypatch.setattr(tasks, "get_gateway", LogGateway)
+    tasks.send_batch(batch.pk)
+    assert pauses == [0] * 3
+
+
+def test_a_real_message_does_not_wait_for_made_up_farmers(
+    farmers, send, gateway, monkeypatch, settings
+):
+    """In a meeting, the official's phone should ring at once, not after 300 pauses."""
+    call_command("seed_demo_farmers", stdout=StringIO())
+    settings.SMS_PER_SECOND = 5
+    pauses = []
+    monkeypatch.setattr(tasks.time, "sleep", pauses.append)
+    send()
+    assert {to for to, _ in gateway.sent} == set(NUMBERS)
+    assert OutboundMessage.objects.filter(status="skipped").count() == 300
+    assert len(pauses) == 3
+
+
+def test_a_batch_that_was_taken_back_is_no_error(db, settings):
+    """After "setup_demo --start-over", jobs for the old batch may still be waiting."""
+    settings.TELEGRAM_BOT_TOKEN = "123:made-up"
+    for job in (tasks.send_batch, tasks.simulate_answers, tell_agents):
+        assert job(987_654) == 0
 
 
 def test_farmers_who_stop_get_nothing_more(farmers, approved, gateway):
@@ -448,6 +520,18 @@ def test_the_price_is_shown_once_it_is_known(farmers, approved, officers, settin
     page = client.get(address).content.decode()
     assert "Send 10 messages to 3 farmers" in page
     assert "About 3 birr for 4 SMS." in page  # 2 in Afaan Oromo, and 2 parts in Amharic
+
+
+def test_after_sending_the_page_counts_who_it_went_to(farmers, send, gateway):
+    """Farmers who join or stop later don't change what happened that week."""
+    batch, boset = send(), farmers[0].woreda
+    batch.refresh_from_db()
+    for number in ("+251911000008", "+251911000009"):
+        services.register(NewFarmer(number, "am", boset, "Dire"), Consent.How.FORM)
+    services.stop(farmers[0], Consent.How.FORM)
+    services.delete(farmers[1], None)
+    plan = sending.plan(batch)
+    assert (plan.farmers, plan.sms, plan.language_totals) == (3, 4, [1, 2])
 
 
 def test_officers_see_how_far_the_messages_have_come(farmers, send, gateway, officers):

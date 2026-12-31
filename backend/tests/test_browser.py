@@ -32,7 +32,7 @@ def page(monkeypatch):
         connections.close_all()  # the ones opened beside Playwright's event loop
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db(transaction=True, serialized_rollback=True)
 def test_a_zone_officer_checks_and_sends_a_week(live_server, page, demo, officers, settings):
     settings.DEMO_MODE = True
     batch = make_weekly(demo, today())

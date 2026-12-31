@@ -63,10 +63,21 @@ jobs:
         run: >-
           docker compose exec -T web python -c
           "from config.celery import ping; assert ping.delay().get(timeout=30) == 'pong'"
-      - name: Load the sample zone
+      - name: Check that it can save downloaded maps
+        run: docker compose exec -T worker sh -c "touch /downloads/x && rm /downloads/x"
+      - name: Set up the demo as the README says, and walk through it
         run: |
-          docker compose exec -T web python manage.py load_boundaries --sample
-          docker compose exec -T web python manage.py set_demo_zone
+          docker compose exec -T web python manage.py setup_demo > /dev/null
+          docker compose exec -T web python manage.py rehearse_demo
+      - name: Start the image the way a real server would
+        run: |
+          docker run --detach --name real --network agromet-advisory_default --env-file .env \
+            --env DJANGO_DEBUG=False --env PHONE_KEY=only-for-this-test \
+            --env DJANGO_SECURE_SSL_REDIRECT=False --publish 8001:8000 agromet-advisory-web
+          curl --fail --silent --show-error --retry 10 --retry-all-errors \
+            http://localhost:8001/login/ | grep --only-matching "dashboard/app\.[0-9a-f]*\.css" \
+            | xargs -I{} curl --fail --silent --show-error --output /dev/null http://localhost:8001/static/{}
+          docker logs real 2>&1 | tail -5
       - name: Run the checks inside Docker
         run: docker compose run --rm -T web python check.py
       - name: Logs, if something failed

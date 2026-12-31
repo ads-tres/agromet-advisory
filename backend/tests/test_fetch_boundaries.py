@@ -4,6 +4,7 @@ import importlib.util
 import io
 import json
 import urllib.error
+from pathlib import Path
 
 import pytest
 from django.conf import settings
@@ -61,6 +62,28 @@ def test_takes_ochas_geojson_and_records_where_it_came_from(script, monkeypatch,
     assert "Creative Commons" in readme
     assert "old note" not in readme
     assert readme.endswith("after\n")
+
+
+def test_in_docker_it_saves_elsewhere_and_says_what_it_could_not_write(
+    script, monkeypatch, tmp_path, capsys
+):
+    """On Linux, the project's folder belongs to someone else than the user in the container."""
+    url, write = "https://x.test/a/eth%20adm.geojson.zip", Path.write_text
+
+    def not_the_readme(path, *args, **details):
+        if path.name == "README.md":
+            raise PermissionError(path)
+        return write(path, *args, **details)
+
+    monkeypatch.setattr(Path, "write_text", not_the_readme)
+    answer(script, monkeypatch, {script.OCHA_API: json.dumps(OCHA).encode(), url: b"map"})
+    assert script.main(tmp_path, downloads=tmp_path / "downloads") == 0
+    said = capsys.readouterr().out
+    saved = next((tmp_path / "downloads" / "boundaries").glob("*.zip"))
+    assert f"load_boundaries --file {saved}" in said
+    assert "Please add this to data/README.md" in said
+    assert "OCHA COD-AB for Ethiopia" in said
+    assert not (tmp_path / "raw").exists()
 
 
 def test_falls_back_to_fews_net(script, monkeypatch, tmp_path):

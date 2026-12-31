@@ -28,7 +28,7 @@ def queue(batch: Batch) -> int:
     added = 0
     approved = batch.messages.filter(status=Message.Status.APPROVED).select_related("woreda")
     for message in approved:
-        farmers = Farmer.objects.reachable().in_woredas([message.woreda])
+        farmers = Farmer.objects.reachable().in_woredas([message.woreda]).order_by("pk")
         rows = [
             OutboundMessage(
                 message=message,

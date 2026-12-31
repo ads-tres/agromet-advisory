@@ -73,6 +73,24 @@ def test_making_again_changes_nothing_but_fills_gaps(weekly, demo):
     assert len(texts.items() & kept.items()) == 18
 
 
+def test_a_week_has_one_set_of_messages(weekly, demo, officers, settings):
+    """Running it again later in the week fills gaps, and never tells a farmer twice."""
+    settings.DEMO_MODE = True
+    wednesday, next_monday = TODAY + timedelta(days=2), TODAY + timedelta(days=7)
+    message_for(weekly, "Lume").delete()
+    assert make_weekly(demo, wednesday) == weekly
+    assert weekly.messages.count() == 10
+
+    approve_all(weekly, officers.zone)
+    sending.send(weekly, officers.zone)
+    message_for(weekly, "Lume").delete()
+    assert make_weekly(demo, wednesday) == weekly
+    assert weekly.messages.count() == 9  # too late for this week: it was already sent
+
+    ForecastDay.objects.filter(issued_on=TODAY).update(issued_on=next_monday)
+    assert make_weekly(demo, next_monday) not in (None, weekly)
+
+
 def test_heavy_rain_makes_an_alert_once(demo, settings):
     alert = make_alert(demo, TODAY)
     names = [m.woreda.name_en for m in alert.messages.all()]
@@ -288,6 +306,8 @@ def test_a_week_can_be_checked_and_sent_without_javascript(weekly, browser, sett
     assert "Sent 9 messages" in response.content.decode()
     weekly.refresh_from_db()
     assert weekly.is_sent
+    page = client.get(f"/batches/{weekly.pk}/send/").content.decode()
+    assert "1 rejected message wasn&#x27;t sent." in page
 
 
 def test_htmx_gets_only_the_row_and_the_new_numbers(weekly, browser):

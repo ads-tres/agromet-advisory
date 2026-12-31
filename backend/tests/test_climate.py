@@ -292,7 +292,7 @@ def test_a_failed_job_can_be_seen_in_the_admin(sample_zone, admin_client):
 
 
 def test_rainfall_job_reports_what_is_not_published(sample_zone, monkeypatch, tmp_path, settings):
-    settings.DATA_DIR = tmp_path
+    settings.DOWNLOAD_DIR = tmp_path
     monkeypatch.setattr(Chirps, "day", lambda self, day: None)
     assert update_rainfall(days=5) == 0
     assert "5 not published yet" in DataRun.objects.get().message

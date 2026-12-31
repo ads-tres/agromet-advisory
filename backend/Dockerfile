@@ -19,7 +19,14 @@ RUN if [ "$INSTALL_DEV" = "true" ]; then pip install -r requirements-dev.txt; \
 
 COPY . .
 
-RUN useradd --create-home --uid 1000 app && chown -R app:app /app
+# Gather the styles and scripts for a real server. The settings are only for this step.
+RUN DJANGO_SECRET_KEY=build PHONE_KEY=build DATABASE_URL=postgis://build@build/build \
+    python manage.py collectstatic --noinput
+
+# Photos and voice notes go to /uploads, downloaded maps to /downloads. Keep volumes there.
+ENV DJANGO_MEDIA_ROOT=/uploads DOWNLOAD_DIR=/downloads
+RUN useradd --create-home --uid 1000 app && mkdir /uploads /downloads \
+    && chown -R app:app /app /uploads /downloads
 USER app
 
 EXPOSE 8000

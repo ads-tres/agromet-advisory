@@ -7,8 +7,7 @@ from django.utils import timezone
 
 from advisories.batches import covered_zones, make_weekly
 from advisories.models import Batch, Message
-from config.clock import today
-from dashboard.reach import monday_of
+from config.clock import monday_of, today
 from messaging.delivery import queue
 from messaging.demo import simulate
 from messaging.models import OutboundMessage
