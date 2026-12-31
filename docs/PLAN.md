@@ -1,40 +1,37 @@
 # Build plan
 
-Everything needed for a working demo by January 31, 2027, written so Claude Code can build it without stopping to ask. Step 1 is done. Steps 2 to 11 follow in order.
+Everything needed for a working demo by January 31, 2027, written so Claude Code can build it without stopping to ask. Steps 1 to 11 are done. Step 12 brings in the real weather.
 
 - What only a person can do is in [HUMAN-TODO.md](HUMAN-TODO.md).
 - The project's rules are in [CLAUDE.md](../CLAUDE.md). They win over this plan.
 
 ## Start Claude Code on this plan
 
-You need Docker Desktop running, and the [GitHub CLI](https://cli.github.com) signed in with `gh auth login`, so Claude Code can push its work and open pull requests.
+Steps 1 to 11 are built. What's left is step 12, the real weather. It needs a computer with normal internet, with Docker Desktop running and the [GitHub CLI](https://cli.github.com) signed in with `gh auth login`, so Claude Code can push its work and open pull requests.
 
-First time only:
+Use a second copy of the project. It has its own database, so the demo stays as it is.
 
 ```bash
-git clone https://github.com/ads-tres/agromet-advisory.git
-cd agromet-advisory
+git clone https://github.com/ads-tres/agromet-advisory.git agromet-real
+cd agromet-real
 cp .env.example .env
-```
-
-Then, in that folder:
-
-```bash
 claude --permission-mode auto --remote-control
 ```
 
 And paste this:
 
 ```text
-/goal Every task in steps 2 to 11 of docs/PLAN.md is ticked, or marked BLOCKED with a reason; each step is pushed, with its pull request open, merged, or listed in docs/HUMAN-TODO.md; and the last run of check.py printed ALL CHECKS PASSED. Follow "How to work" in docs/PLAN.md: never wait for me, use the decisions listed there, put anything only I can do in docs/HUMAN-TODO.md, and carry on. Or stop after 80 turns.
+/goal Every task under "Steps" in docs/PLAN.md is ticked, or marked BLOCKED with a reason; each step is pushed, with its pull request open, merged, or listed in docs/HUMAN-TODO.md; and the last run of check.py printed ALL CHECKS PASSED. Follow "How to work" in docs/PLAN.md: never wait for me, use the decisions listed there, put anything only I can do in docs/HUMAN-TODO.md, and carry on. Or stop after 80 turns.
 ```
+
+To have something else built, add it to the plan as a new step and paste the same text.
 
 | To | Do this |
 |---|---|
 | Keep it going | Leave the computer on, awake and online |
 | See progress | `/goal`, or the ticked boxes below |
 | Follow it from your phone | Open the session in the Claude app. `--remote-control` makes it appear there. If your plan or organization doesn't allow it, start without that part. |
-| Accept its work | Merge the pull requests on GitHub in step order, with "Create a merge commit". It never waits for you, so do it whenever you like. |
+| Accept its work | Merge the pull requests on GitHub in step order, with "Create a merge commit". Or merge only the newest one: each step contains the ones before it, and GitHub then marks those as merged too. It never waits for you, so do it whenever you like. |
 | Stop | `/goal clear` |
 | Pick up again after closing it | `claude --continue` |
 | Run it for longer after it stops at 80 turns | Paste the `/goal` text again |
@@ -87,7 +84,9 @@ Claude Code follows this loop in every session.
 | Maps | Drawn as SVG from simplified boundaries. No map tiles. |
 | Time | Stored in UTC, shown and scheduled in Africa/Addis_Ababa. |
 | Made-up woreda shapes | `load_boundaries --sample` loads rough shapes named after East Shewa's woredas, with codes that start with `SAMPLE`. Loading the real file removes them. |
-| Speed of sending | One sender goes through the queue, 5 a second for real SMS (`SMS_PER_SECOND`), warnings and alerts first. Celery's own limit ran at a quarter of the speed it was given. |
+| Speed of sending | One sender goes through the queue, at most 5 a second for real SMS (`SMS_PER_SECOND`), warnings and alerts first. Farmers who are skipped take no time. Celery's own limit ran at a quarter of the speed it was given. |
+| One weekly message a week | If Monday's messages couldn't be made, they can be made later that week, and still count for that week. Running it again only fills gaps, and changes nothing once they're sent. |
+| Real data | In a second copy of the project, so that the demo and the real weather each have their own database. |
 | Example settings | `.env.example` starts the demo: made-up weather, set on 22 June 2026, nothing sent. The README says what to change for real data. |
 | Demo people | Their names end in "(demo)", and the pest photo is a drawing that says so. |
 | What counts as reached | Only the weekly message, so that one message is one farmer. "Sent" includes the ones that failed afterwards. |
@@ -283,6 +282,17 @@ Branch `step-11-demo`.
 - [ ] Start from a fresh clone and follow only the README
 
 **Done when** the fresh clone reaches a sent demo message by following the README alone.
+
+### Step 12: Real places and weather
+
+Branch `step-12-real-data`. Needs a computer with normal internet. The workspace that built steps 2 to 11 couldn't reach these sites, so this code has only met made-up answers from them. Work in a second copy of the project, as "Real data" in the README says.
+
+- [ ] Fetch the woreda boundaries, load them and set the demo zone. It should list about ten rural woredas. Put any that have no Amharic or Afaan Oromo name in HUMAN-TODO, for a speaker
+- [ ] Load the normal rainfall and the last 400 days from CHIRPS v3. If its folders or file names are different, fix `climate/chirps.py` and use the real listing in a test. Compare the last ten days with EMI's newest bulletin: the zone should look about as wet or dry in both
+- [ ] Fetch the Open-Meteo forecast and read this week's messages. Each one should follow from the numbers next to it
+- [ ] Run `setup_demo` and `rehearse_demo` there
+
+**Done when** `weather_summary` lists rain for every woreda, and the weather page no longer says that something is made up.
 
 ## After the demo
 

@@ -11,7 +11,8 @@ from django.test import Client
 from django.utils import timezone
 
 from advisories.models import Batch, Message
-from dashboard.reach import Numbers, count_weeks, hide, monday_of, total, weeks_until
+from config.clock import monday_of
+from dashboard.reach import Numbers, count_weeks, hide, total, weeks_until
 from farmers.models import Consent, Farmer, Household
 from farmers.services import consent_text
 from geo.models import Kebele, Woreda
@@ -88,6 +89,15 @@ def test_the_example_adds_up(example):
     assert total(weeks[week])["women"] == Numbers(8, 6, 5, 3, 3)
     # The week before, nobody had stopped yet and nothing was sent.
     assert total(weeks[before])["all"] == Numbers(18, 0, 0, 0, 0)
+
+
+def test_messages_that_were_ready_late_count_for_their_week(example):
+    """On Thursday the forecast finally came. Those farmers were reached this week too."""
+    Batch.objects.filter(kind="weekly").update(day=MONDAY + timedelta(days=3))
+    before, week = weeks_until(MONDAY, 2)
+    weeks = count_weeks(example, [before, week])
+    assert total(weeks[week])["all"] == Numbers(17, 12, 11, 7, 5)
+    assert total(weeks[before])["all"].sent == 0
 
 
 @pytest.mark.parametrize(("count", "shown"), [(0, 0), (1, None), (4, None), (5, 5), (100, 100)])

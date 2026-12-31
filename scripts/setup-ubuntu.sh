@@ -44,4 +44,5 @@ echo "== Migrations =="
 (cd backend && .venv/bin/python manage.py migrate -v0)
 
 echo
-echo "Ready. Run the checks with: cd backend && .venv/bin/python check.py"
+echo "Ready. Set up the demo with: cd backend && .venv/bin/python manage.py setup_demo"
+echo "Run the checks with:         cd backend && .venv/bin/python check.py"

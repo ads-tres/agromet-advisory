@@ -4,7 +4,7 @@ Local, actionable weather advice for Ethiopian smallholder farmers. The service 
 
 It is built as a last-mile delivery tool for existing government programs, not a replacement for them.
 
-**Status:** early development. Goal: a working demo for one zone by January 31, 2027. The steps are in the [build plan](docs/PLAN.md), and what only a person can do is in [HUMAN-TODO](docs/HUMAN-TODO.md).
+**Status:** the demo for one zone works, with made-up farmers and weather. No real farmer uses it yet. The goal is a pilot in the Kiremt season of 2027. What's built and what's next is in the [build plan](docs/PLAN.md), and what only a person can do is in [HUMAN-TODO](docs/HUMAN-TODO.md).
 
 ## Stack
 
@@ -15,6 +15,8 @@ Django 5.2 (LTS) with GeoDjango · PostgreSQL with PostGIS · Django Ninja API �
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/), or Docker with Compose on Linux.
 
 ```bash
+git clone https://github.com/ads-tres/agromet-advisory.git
+cd agromet-advisory
 cp .env.example .env
 docker compose up --build
 ```
@@ -50,7 +52,15 @@ On another system, install Python 3.12+, PostgreSQL 16 with PostGIS 3, GDAL and 
 
 ## Real data
 
-In `.env`, set `FORECAST_SOURCE=open-meteo`, leave `DEMO_DATE` empty, and start Docker again. The commands need normal internet. Run each with `docker compose exec web` in front. All of them can be stopped and run again.
+Use a second copy of the project, on a computer with normal internet. Each copy has its own database, so the demo stays as it is.
+
+```bash
+git clone https://github.com/ads-tres/agromet-advisory.git agromet-real
+cd agromet-real
+cp .env.example .env
+```
+
+In its `.env`, set `FORECAST_SOURCE=open-meteo` and `WEB_PORT=8001`, and leave `DEMO_DATE` empty. Start it with `docker compose up --build`. Then run these in order, each with `docker compose exec web` in front. They can all be stopped and run again.
 
 ```bash
 python /data/fetch_boundaries.py         # then run the load_boundaries command it prints
@@ -58,10 +68,10 @@ python manage.py set_demo_zone
 python manage.py load_rainfall_normals   # usual rain, 1991 to 2020
 python manage.py load_rainfall           # daily rain, last 400 days
 python manage.py fetch_forecast          # Open-Meteo, for the demo only
-python manage.py forecast_check          # how often past forecasts were right
+python manage.py setup_demo              # officers, made-up farmers and this week's messages
 ```
 
-Start with an empty database for this (`docker compose down --volumes` deletes the old one), because made-up farmers can't move to the real woredas. The forecast is then fetched every morning at 05:30, and rainfall every Sunday.
+Open http://127.0.0.1:8001/ (with `localhost`, signing in here would sign you out of the demo). From then on the forecast is fetched every morning at 05:30, and rainfall every Sunday. After some weeks, `python manage.py forecast_check` shows how often the forecasts were right.
 
 To add an officer, open the admin, add a user, and then add an officer with that user's role and place.
 

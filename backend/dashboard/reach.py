@@ -10,8 +10,10 @@ from dataclasses import dataclass, fields
 from datetime import date, timedelta
 
 from django.db.models import Count, Q
+from django.db.models.functions import TruncWeek
 
 from advisories.models import Batch
+from config.clock import monday_of
 from farmers.models import Consent
 from geo.models import Woreda
 from messaging.models import OutboundMessage
@@ -51,10 +53,6 @@ def hide(count: int) -> int | None:
 Week = dict[int, dict[str, Numbers]]  # by woreda id, then by group
 
 
-def monday_of(day: date) -> date:
-    return day - timedelta(days=day.weekday())
-
-
 def weeks_until(day: date, count: int) -> list[date]:
     """The Mondays of the last `count` weeks, oldest first."""
     last = monday_of(day)
@@ -69,10 +67,9 @@ def count_weeks(woredas: Iterable[Woreda], mondays: Sequence[date]) -> dict[date
     """
     ids = [woreda.pk for woreda in woredas]
     weeks = {day: {pk: {g: Numbers() for g in GROUPS} for pk in ids} for day in mondays}
-    outbound = OutboundMessage.objects.filter(
-        message__batch__kind=Batch.Kind.WEEKLY,
-        message__batch__day__in=mondays,
-        message__woreda__in=ids,
+    # Messages that were only ready on Wednesday still belong to their week.
+    outbound = OutboundMessage.objects.annotate(week=TruncWeek("message__batch__day")).filter(
+        message__batch__kind=Batch.Kind.WEEKLY, week__in=mondays, message__woreda__in=ids
     )
     members = {"all": Q(), "women": Q(gender="woman"), "youth": Q(is_youth=True)}
     counts = {
@@ -80,9 +77,9 @@ def count_weeks(woredas: Iterable[Woreda], mondays: Sequence[date]) -> dict[date
         for group, who in members.items()
         for step, condition in STEPS.items()
     }
-    rows = outbound.values("message__batch__day", "message__woreda").annotate(**counts).order_by()
+    rows = outbound.values("week", "message__woreda").annotate(**counts).order_by()
     for row in rows:
-        place = weeks[row["message__batch__day"]][row["message__woreda"]]
+        place = weeks[row["week"]][row["message__woreda"]]
         for group in GROUPS:
             for step in STEPS:
                 setattr(place[group], step, row[f"{group}_{step}"])

@@ -13,9 +13,8 @@ from django.utils import timezone
 import telegram_bot
 from advisories.models import Batch, Crop
 from climate.models import SAMPLE, RainfallDay
-from config.clock import today
+from config.clock import monday_of, today
 from dashboard.models import Officer
-from dashboard.reach import monday_of
 from farmers.models import Farmer
 from geo.models import Woreda, Zone
 from messaging.models import InboundMessage, OutboundMessage

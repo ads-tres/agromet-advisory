@@ -6,10 +6,9 @@ from django.core.management.base import BaseCommand, CommandError
 from django.test import Client
 
 from advisories.models import Batch, Message
-from config.clock import today
+from config.clock import monday_of, today
 from dashboard.management.commands.setup_demo import Quiet
 from dashboard.models import Officer
-from dashboard.reach import monday_of
 from messaging.gateways import get_gateway
 from messaging.models import OutboundMessage
 
@@ -41,7 +40,7 @@ class Command(BaseCommand):
             self._open(client, page)
         self._done(f"All {len(PAGES)} pages open")
 
-        batch = Batch.objects.get(day=monday_of(today()), kind=Batch.Kind.WEEKLY)
+        batch = Batch.objects.get(day__gte=monday_of(today()), kind=Batch.Kind.WEEKLY)
         message = batch.messages.filter(status=Message.Status.WAITING).first()
         words = {body.language: body.text for body in message.bodies.all()}
         self._post(client, f"/messages/{message.pk}/edit/", words)

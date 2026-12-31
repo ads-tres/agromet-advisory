@@ -22,7 +22,10 @@ logger = logging.getLogger("agromet.sms")
 @shared_task(name="messaging.send_batch")
 def send_batch(batch_id: int) -> int:
     """Put a sent batch in the queue and start sending."""
-    queue(Batch.objects.get(pk=batch_id, status=Batch.Status.SENT))
+    batch = Batch.objects.filter(pk=batch_id, status=Batch.Status.SENT).first()
+    if batch is None:  # taken back by "setup_demo --start-over"
+        return 0
+    queue(batch)
     done = send_waiting()
     if settings.DEMO_MODE and not get_gateway().is_real:
         simulate_answers.apply_async([batch_id], countdown=20)
@@ -44,13 +47,16 @@ def send_waiting() -> int:
             if not mine:
                 return done
             while (number := _next()) is not None:
+                started = time.monotonic()
                 try:
-                    deliver(number, gateway)
+                    status = deliver(number, gateway)
                 except TryLater as problem:
                     logger.warning("Sending stopped for now: %s", problem)
                     return done
                 done += 1
-                time.sleep(pause)
+                # Nothing left the building for a skipped one, so nobody has to wait for it.
+                if status != OutboundMessage.Status.SKIPPED:
+                    time.sleep(max(0, pause - (time.monotonic() - started)))
     return done
 
 
@@ -80,4 +86,5 @@ def only_one(name: str):
 @shared_task(name="messaging.simulate_answers")
 def simulate_answers(batch_id: int) -> int:
     """In a demo, made-up farmers seem to answer a few seconds later."""
-    return simulate(Batch.objects.get(pk=batch_id))
+    batch = Batch.objects.filter(pk=batch_id).first()
+    return simulate(batch) if batch else 0

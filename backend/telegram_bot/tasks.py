@@ -23,7 +23,9 @@ def tell_agents(batch_id: int) -> int:
     """Send a batch to the linked agents of its woredas. Does nothing without a token."""
     if not settings.TELEGRAM_BOT_TOKEN:
         return 0
-    batch = Batch.objects.get(pk=batch_id, status=Batch.Status.SENT)
+    batch = Batch.objects.filter(pk=batch_id, status=Batch.Status.SENT).first()
+    if batch is None:  # taken back by "setup_demo --start-over"
+        return 0
     jobs: list[tuple[int, list[Reply]]] = []
     approved = batch.messages.filter(status=Message.Status.APPROVED)
     for message in approved.select_related("batch", "woreda"):

@@ -16,10 +16,8 @@ Claude Code: add an item when you find something new. Don't remove items; tick t
 - [ ] **Rehearse** (by January 25) with `docs/DEMO.md`, in front of someone who hasn't seen it, with the internet off.
 - [ ] **List the phone numbers for the demo** (before the meeting) in `.env` as `SMS_ALLOWED_NUMBERS`: yours, and those of the officials you'll meet, if they agree. No other number can receive a real SMS.
 - [ ] **Choose a licence, or make the repo private** (before the pitch). The code is public, but without a licence nobody is allowed to reuse it. Apache 2.0 suits a tool you want government to adopt.
-
-- [ ] **Load the real woreda boundaries** on a computer with normal internet. The cloud workspace that built step 2 couldn't reach the sites, so the app uses made-up shapes, marked as a sample. Run `python data/fetch_boundaries.py`, then the `load_boundaries` command it prints, then `python manage.py set_demo_zone`. Check that about ten rural woredas are listed.
-
-- [ ] **Load the real weather**, on the same computer, after the boundaries: `python manage.py load_rainfall_normals`, `python manage.py load_rainfall`, `python manage.py fetch_forecast`, then `python manage.py weather_summary`. The first one reads 1,080 small pieces of map and can be stopped and started. If CHIRPS or Open-Meteo has changed something, the error says what couldn't be found.
+- [ ] **Load the real woreda boundaries** (by January 15) on a computer with normal internet. Claude Code can do this and the next one for you: it's step 12 in [the plan](PLAN.md), which starts with what to type. The cloud workspace that built the rest couldn't reach the sites, so the app uses made-up shapes, marked as a sample. To do it yourself, follow "Real data" in the [README](../README.md).
+- [ ] **Load the real weather** (by January 15), on the same computer, after the boundaries. The usual rainfall is read from 1,080 small pieces of map, and can be stopped and started. If CHIRPS or Open-Meteo has changed something, the error says what couldn't be found.
 
 ## Before any real farmer is registered
 

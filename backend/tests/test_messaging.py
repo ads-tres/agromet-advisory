@@ -24,6 +24,7 @@ from messaging.delivery import deliver, queue
 from messaging.gateways import AfroMessage, LogGateway, NotAllowed, Refused, TryLater, Unsure
 from messaging.models import InboundMessage, OutboundMessage
 from messaging.replies import receive
+from telegram_bot.tasks import tell_agents
 
 TODAY = date(2026, 6, 22)
 NUMBERS = ["+251911000001", "+251911000002", "+251911000003"]
@@ -204,16 +205,38 @@ def test_only_one_worker_sends_at_a_time(farmers, send, gateway, monkeypatch):
 
 
 def test_the_speed_limit_is_only_for_real_messages(farmers, send, gateway, monkeypatch, settings):
-    settings.SMS_PER_SECOND = 4
+    settings.SMS_PER_SECOND = 0.1  # one every 10 seconds, minus the time that sending took
     pauses = []
     monkeypatch.setattr(tasks.time, "sleep", pauses.append)
     batch = send()
-    assert pauses == [0.25] * 3
+    assert len(pauses) == 3
+    assert all(8 < pause < 10 for pause in pauses)
     pauses.clear()
     OutboundMessage.objects.update(status="queued")
     monkeypatch.setattr(tasks, "get_gateway", LogGateway)
     tasks.send_batch(batch.pk)
     assert pauses == [0] * 3
+
+
+def test_a_real_message_does_not_wait_for_made_up_farmers(
+    farmers, send, gateway, monkeypatch, settings
+):
+    """In a meeting, the official's phone should ring at once, not after 300 pauses."""
+    call_command("seed_demo_farmers", stdout=StringIO())
+    settings.SMS_PER_SECOND = 5
+    pauses = []
+    monkeypatch.setattr(tasks.time, "sleep", pauses.append)
+    send()
+    assert {to for to, _ in gateway.sent} == set(NUMBERS)
+    assert OutboundMessage.objects.filter(status="skipped").count() == 300
+    assert len(pauses) == 3
+
+
+def test_a_batch_that_was_taken_back_is_no_error(db, settings):
+    """After "setup_demo --start-over", jobs for the old batch may still be waiting."""
+    settings.TELEGRAM_BOT_TOKEN = "123:made-up"
+    for job in (tasks.send_batch, tasks.simulate_answers, tell_agents):
+        assert job(987_654) == 0
 
 
 def test_farmers_who_stop_get_nothing_more(farmers, approved, gateway):

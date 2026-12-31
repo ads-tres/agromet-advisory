@@ -288,7 +288,7 @@ class Batch(models.Model):
 
     zone = models.ForeignKey(Zone, on_delete=models.PROTECT, related_name="batches")
     kind = models.CharField(max_length=10, choices=Kind)
-    day = models.DateField(help_text="The Monday of the week, or the day of the alert")
+    day = models.DateField(help_text="The day the messages were made, usually a Monday")
     status = models.CharField(max_length=10, choices=Status, default=Status.DRAFT)
     created_at = models.DateTimeField(auto_now_add=True)
     sent_at = models.DateTimeField(null=True, blank=True)

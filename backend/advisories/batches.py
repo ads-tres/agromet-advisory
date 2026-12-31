@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from django.db import transaction
 
 from audit.models import record
+from config.clock import monday_of
 from geo.models import Woreda, Zone
 
 from .engine import Finding, Product, evaluate
@@ -45,8 +46,11 @@ def _make(zone: Zone, today: date, kind: str) -> Batch | None:
 
     Safe to run again: messages that are already there are left alone, so a
     late forecast only fills the gaps. Returns None when there's nothing to say.
+    A week has one set of weekly messages, whichever day they were made.
     """
-    batch = Batch.objects.select_for_update().filter(zone=zone, kind=kind, day=today).first()
+    since = monday_of(today) if kind == Batch.Kind.WEEKLY else today
+    known = Batch.objects.select_for_update().filter(zone=zone, kind=kind)
+    batch = known.filter(day__range=(since, today)).first()
     if batch and batch.is_sent:
         return batch
     limits, texts, added = thresholds(), Texts(), []
@@ -63,7 +67,7 @@ def _make(zone: Zone, today: date, kind: str) -> Batch | None:
                 continue
             finding = next(f for f in findings if f.advisory is advisory)
             batch = batch or Batch.objects.create(zone=zone, kind=kind, day=today)
-            added.append(_save(batch, woreda, finding, texts))
+            added.append(_save(batch, woreda, finding, texts, today))
     if added:
         names = ", ".join(message.woreda.name_en for message in added)
         record(
@@ -75,9 +79,9 @@ def _make(zone: Zone, today: date, kind: str) -> Batch | None:
     return batch
 
 
-def _save(batch: Batch, woreda: Woreda, finding: Finding, texts: Texts) -> Message:
+def _save(batch: Batch, woreda: Woreda, finding: Finding, texts: Texts, today: date) -> Message:
     advisory = finding.advisory
-    official = is_official(woreda, batch.day)
+    official = is_official(woreda, today)
     message = Message.objects.create(
         batch=batch,
         woreda=woreda,
@@ -91,7 +95,7 @@ def _save(batch: Batch, woreda: Woreda, finding: Finding, texts: Texts) -> Messa
         is_official=official,
     )
     for language in LANGUAGES:
-        words = render(advisory, woreda, language, SMS, batch.day, official, texts)
+        words = render(advisory, woreda, language, SMS, today, official, texts)
         MessageBody.objects.create(
             message=message,
             language=language,

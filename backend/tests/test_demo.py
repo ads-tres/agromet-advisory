@@ -2,6 +2,7 @@
 
 import re
 import socket
+from datetime import date
 from io import StringIO
 
 import pytest
@@ -20,8 +21,6 @@ from telegram_bot.models import Agent, FieldReport
 
 @pytest.fixture
 def demo_settings(settings, tmp_path):
-    from datetime import date
-
     settings.DEMO_MODE = True
     settings.DEMO_DATE = date(2026, 6, 22)
     settings.MEDIA_ROOT = tmp_path
@@ -92,7 +91,9 @@ def test_starting_over_brings_this_week_back(db, demo_settings, officers):
 
 
 @pytest.mark.django_db(transaction=True, serialized_rollback=True)
-def test_the_rehearsal_walks_through_everything(demo_settings, no_internet, caplog):
+@pytest.mark.parametrize("day", [date(2026, 6, 22), date(2026, 6, 25)], ids=["Monday", "Thursday"])
+def test_the_rehearsal_walks_through_everything(day, demo_settings, settings, no_internet, caplog):
+    settings.DEMO_DATE = day
     setup()
     out = StringIO()
     with caplog.at_level("INFO", logger="agromet.sms"):
@@ -100,7 +101,7 @@ def test_the_rehearsal_walks_through_everything(demo_settings, no_internet, capl
     assert "300 SMS sent, to the log only" in out.getvalue()
     assert "The demo works." in out.getvalue()
     assert sum("only written here" in line for line in caplog.messages) == 300
-    assert Batch.objects.get(kind="weekly", day="2026-06-22").status == "draft"
+    assert Batch.objects.get(kind="weekly", day=day).status == "draft"
 
 
 @pytest.mark.parametrize("command", ["setup_demo", "rehearse_demo"])

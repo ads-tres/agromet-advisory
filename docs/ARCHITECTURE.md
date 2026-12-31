@@ -36,7 +36,7 @@ flowchart LR
 2. **Monday at 06:00** the rules run for each woreda. They're plain Python in `advisories/engine`, and all their numbers are in the database with a source. Heavy rain is looked for every morning.
 3. **The words** are put together from texts that a speaker has checked and actions that an office has approved, in Amharic and Afaan Oromo.
 4. **Officers** check, change, approve or reject each message. A zone officer sends them.
-5. **One sender** goes through the queue, alerts first. A message is claimed before it's sent, so nobody gets it twice.
+5. **One sender** goes through the queue, alerts first, at the speed the SMS company allows (`SMS_PER_SECOND`). A message is claimed before it's sent, so nobody gets it twice.
 6. **Delivery reports, answers and field reports** come back and show on the dashboard.
 
 ## Parts
@@ -54,14 +54,17 @@ flowchart LR
 
 | What | Where | Protection |
 |---|---|---|
-| Farmers' phone numbers | `farmers_farmer`, encrypted | `PHONE_KEY`. Found again through a keyed hash. Officers see three digits. Logs and error pages hide numbers |
+| Farmers' phone numbers | `farmers_farmer`, encrypted | `PHONE_KEY`. Found again through a keyed hash. Officers see three digits, and the whole number only in a farmer's own download. Logs and error pages hide numbers |
 | Name, language, kebele, optional gender and age group | `farmers_farmer` | Only officers of that woreda or zone |
 | Consent: the words, the time, by whom | `farmers_consent` | Can't be skipped. Withdrawn by the stop word or an officer |
 | What was sent and answered | `messaging_outboundmessage` | No number. When a farmer is deleted, only a count stays |
 | Field photos and places | `media/field-reports`, `telegram_bot_fieldreport` | Random file names, shown only to officers of that woreda |
+| Farmers' own words | `messaging_inboundmessage` | Phone numbers in them are hidden. Deleted with the farmer |
+| Agents: name, woreda, Telegram number | `telegram_bot_agent` | Seen only by officers. An agent can be switched off |
+| Officers: name, role, password | `auth_user`, `dashboard_officer` | Passwords are kept only as a hash |
 | Who did what | `audit_entry` | The database refuses to change or delete entries |
 
-**What leaves the server:** a number and a message to the SMS company, and approved messages to linked agents on Telegram. The forecast request contains only map points. Totals under 5 are hidden everywhere.
+**What leaves the server:** a number and a message to the SMS company, and approved messages to linked agents on Telegram. The forecast request contains only map points. On the Reach page, its printout, its spreadsheet and the API, totals under 5 are hidden.
 
 ## Changing things
 
