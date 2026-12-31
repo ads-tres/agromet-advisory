@@ -124,6 +124,10 @@ SMS_WEBHOOK_SECRET = env("SMS_WEBHOOK_SECRET", default="")
 TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default="")
 TELEGRAM_BOT_USERNAME = env("TELEGRAM_BOT_USERNAME", default="").lstrip("@")
 
+# Lets a ministry system read the totals at /api/reach, sent as X-API-Key.
+# Empty: nobody can.
+REACH_API_KEY = env("REACH_API_KEY", default="")
+
 # In demo mode, messages that nobody has checked yet can be "sent" to the log.
 # They can never go out as real SMS.
 DEMO_MODE = env.bool("DEMO_MODE", default=False)

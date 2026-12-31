@@ -1,6 +1,7 @@
 from django.db import connection
 from ninja import NinjaAPI, Schema, Status
 
+from dashboard.api import router as reach_router
 from geo.api import router as geo_router
 
 api = NinjaAPI(
@@ -9,6 +10,7 @@ api = NinjaAPI(
     description="Localised agrometeorological advisories for Ethiopian farmers.",
 )
 api.add_router("", geo_router)
+api.add_router("", reach_router)
 
 
 class HealthOut(Schema):

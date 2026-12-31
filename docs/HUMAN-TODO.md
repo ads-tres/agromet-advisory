@@ -24,6 +24,7 @@ Claude Code: add an item when you find something new. Don't remove items; tick t
 
 - [ ] A server in Ethiopia
 - [ ] Registration with the Ethiopian Communications Authority as a data controller, and a lawyer's check of the consent wording. It's shown when you register a farmer, and it's in the admin under Farmers, Consent texts
+- [ ] If a ministry system should read the totals, a `REACH_API_KEY` that you give only to them
 - [ ] A long random `PHONE_KEY` on the server, with a copy in a safe place. Without it the phone numbers can't be read again
 - [ ] An agreement with EMI for its forecasts, and its approval of the rule settings (in the admin under Advisories, Rule settings): heavy rain, start of the rains, dry spells, and what counts as likely. A guide on EMI's own website uses a stricter start of the rains: 20 mm in 3 days, then no 8 dry days in a row in the next 30. Ask which one they prefer; it's a setting
 - [ ] An agreement with the regional agriculture bureau for the pilot

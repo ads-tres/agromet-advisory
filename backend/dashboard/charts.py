@@ -1,4 +1,4 @@
-"""The rain strip: seven days of forecast next to the message that describes them."""
+"""Small charts as SVG: a week of rain beside its message, and numbers over the weeks."""
 
 from collections.abc import Sequence
 from datetime import date
@@ -59,4 +59,55 @@ def rain_strip(
         BASE,
         COLUMN * len(days),
         format_html_join("", "{}", ((column,) for column in columns)),
+    )
+
+
+def week_bars(title: str, values: Sequence[tuple[date, int | None]], top: int) -> SafeString:
+    """Bars for one number over the weeks. Charts with the same top can be compared.
+
+    A hidden number has no bar, because its height would give it away.
+    """
+    width, base, tallest = 26, 96, 74
+    columns = []
+    for number, (week, value) in enumerate(values):
+        x, high = number * width, round((value or 0) / max(top, 1) * tallest, 1)
+        shown = "under 5" if value is None else str(value)
+        columns.append(
+            format_html(
+                '<g class="week"><title>Week of {}: {}</title>'
+                '<rect class="touch" x="{}" y="14" width="{}" height="{}"/>'
+                '<rect class="rain" x="{}" y="{}" width="16" height="{}"/></g>',
+                f"{week.day} {week:%B}",
+                shown,
+                x,
+                width,
+                base - 14,
+                x + 5,
+                round(base - high, 1),
+                high,
+            )
+        )
+    first, last = values[0][0], values[-1][0]
+    end = len(values) * width
+    newest = values[-1][1]
+    words = ", ".join(f"{week:%d %b} {'under 5' if v is None else v}" for week, v in values)
+    return format_html(
+        '<figure class="weeks"><figcaption>{}</figcaption>'
+        '<svg viewBox="0 0 {} 114" role="img" aria-label="{}: {}">'
+        '<path d="M0 {}.5H{}"/>{}<text x="{}" y="{}" text-anchor="end">{}</text>'
+        '<text x="0" y="110">{}</text><text x="{}" y="110" text-anchor="end">{}</text></svg>'
+        "</figure>",
+        title,
+        end,
+        title,
+        words,
+        base,
+        end,
+        format_html_join("", "{}", ((column,) for column in columns)),
+        end - 3,
+        round(base - (newest or 0) / max(top, 1) * tallest - 5, 1),
+        "under 5" if newest is None else newest,
+        f"{first.day} {first:%b}",
+        end,
+        f"{last.day} {last:%b}",
     )

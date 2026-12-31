@@ -1,3 +1,4 @@
+from datetime import datetime, time, timedelta
 from random import Random
 
 from django.core.management import call_command
@@ -6,6 +7,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from advisories.languages import AMHARIC, OROMO
+from config.clock import today
 from farmers.models import Consent, Farmer, Household
 from farmers.services import consent_text
 from geo.models import Kebele, Woreda
@@ -30,6 +32,8 @@ class Command(BaseCommand):
         call_command("load_consent_texts", stdout=self.stdout)
         texts = {language: consent_text(language) for language in (AMHARIC, OROMO)}
         dice = Random("demo farmers")  # noqa: S311
+        # Registered over the last 11 weeks, most of them early on.
+        first_day = timezone.make_aware(datetime.combine(today(), time(9))) - timedelta(days=77)
         made, household = 0, None
         for number in range(1, COUNT + 1):
             # Two in five households have a second phone, usually a woman's.
@@ -55,7 +59,7 @@ class Command(BaseCommand):
             Consent.objects.create(
                 farmer=farmer,
                 text=texts[language],
-                given_at=timezone.now(),
+                given_at=first_day + timedelta(days=dice.triangular(0, 75, 10)),
                 how=Consent.How.DEMO,
             )
             if second:

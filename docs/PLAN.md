@@ -87,6 +87,9 @@ Claude Code follows this loop in every session.
 | Maps | Drawn as SVG from simplified boundaries. No map tiles. |
 | Time | Stored in UTC, shown and scheduled in Africa/Addis_Ababa. |
 | Made-up woreda shapes | `load_boundaries --sample` loads rough shapes named after East Shewa's woredas, with codes that start with `SAMPLE`. Loading the real file removes them. |
+| What counts as reached | Only the weekly message, so that one message is one farmer. "Sent" includes the ones that failed afterwards. |
+| Small groups | Any number from 1 to 4 is shown as "under 5", in the table, the bars, the download and the API. |
+| Answers in a demo | In demo mode the made-up farmers seem to get the message and answer a few seconds after sending. Real farmers' numbers are never made up. |
 | Pest reports | The bot thanks the agent and says nothing else. The officers' page says that only a plant protection expert can name it, and lets them write down who it was passed to. |
 | Farmers' numbers on Telegram | The bot deletes the agent's message with the number as soon as it has read it, and keeps it encrypted during the conversation. |
 | Agents' codes | They work once, for a week, and are shown once. |
@@ -256,11 +259,11 @@ Branch `step-9-telegram`, app `telegram_bot`.
 
 Branch `step-10-reach`.
 
-- [ ] For each week and woreda: registered, sent, delivered, replied and found useful, with women and youth shown separately
-- [ ] Hide any group of fewer than 5 people
-- [ ] Change over the weeks, as a table and a small chart
-- [ ] CSV export and a one-page summary to print for officials
-- [ ] API with totals only, for ministry systems
+- [x] For each week and woreda: registered, sent, delivered, replied and found useful, with women and youth shown separately
+- [x] Hide any group of fewer than 5 people
+- [x] Change over the weeks, as a table and a small chart
+- [x] CSV export and a one-page summary to print for officials
+- [x] API with totals only, for ministry systems
 
 **Done when** the totals match a small example worked out by hand.
 
