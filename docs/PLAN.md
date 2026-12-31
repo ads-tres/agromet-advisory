@@ -87,6 +87,11 @@ Claude Code follows this loop in every session.
 | Maps | Drawn as SVG from simplified boundaries. No map tiles. |
 | Time | Stored in UTC, shown and scheduled in Africa/Addis_Ababa. |
 | Made-up woreda shapes | `load_boundaries --sample` loads rough shapes named after East Shewa's woredas, with codes that start with `SAMPLE`. Loading the real file removes them. |
+| Seasons | EMI's three: Belg from February to May, Kiremt from June to September, Bega from October to January. A zone can have its own dates. |
+| Likely and very likely | A chance of rain from 60% is "likely" and from 80% "very likely". Below that, "possible". This is the project's own starting point; EMI should confirm it. |
+| Dry spell warnings | Only in a rainy season, and only while a crop is growing. Dry weeks in Bega are normal. |
+| False start | When 20 mm comes but more than 7 dry days follow, farmers are told to wait instead of plant. |
+| Rain forecast this far ahead | Heavy rain: 5 days. Everything else must begin within 7 days. Later days are too uncertain. |
 | Reading rainfall maps | Django's own map support reads the files, so xarray, rioxarray and geopandas aren't installed. That keeps the download small on slow connections. |
 | Made-up weather | `load_sample_weather` gives each woreda one of five stories, so a demo shows every kind of message. It's marked Sample and never mixes with real data. |
 | Date shown in a demo | `DEMO_DATE` makes the app act as if it's that day, because January is dry and the messages that matter are in June. |
@@ -135,18 +140,18 @@ Branch `step-3-weather`, app `climate`.
 
 Branch `step-4-rules`, folder `advisories/engine/`. Plain Python with no database or network, so it's easy to test.
 
-- [ ] Clear inputs and outputs: weather, season and thresholds go in; a list of advisories comes out, each with its product, days, confidence word, the numbers behind it, and an action key
-- [ ] Thresholds stored in the database with a version, a source and who approved them. None are written into the rules.
-- [ ] Season calendar (Belg, Kiremt, Bega) and crop windows for each zone
-- [ ] Weekly outlook: rainy days, wettest day, longest dry stretch, wetter or drier than usual
-- [ ] Start of the rains and planting window, using the definition above
-- [ ] Dry spell warning: 7 or more dry days ahead during the growing season
-- [ ] Heavy rain alert, using the level above
-- [ ] Harvest window: 5 or more dry days in a row during a crop's harvest period
-- [ ] Confidence from the chance of rain: possible, likely, very likely
-- [ ] Limits: one weekly message per woreda, and at most one urgent alert a day, most serious first
-- [ ] `manage.py explain_advisories --woreda <name> --date <date>`: prints which rules fired and why
-- [ ] Replay the last three seasons and write `docs/replay.md`: how many messages a farmer in each woreda would have received
+- [x] Clear inputs and outputs: weather, season and thresholds go in; a list of advisories comes out, each with its product, days, confidence word, the numbers behind it, and an action key
+- [x] Thresholds stored in the database with a version, a source and who approved them. None are written into the rules.
+- [x] Season calendar (Belg, Kiremt, Bega) and crop windows for each zone
+- [x] Weekly outlook: rainy days, wettest day, longest dry stretch, wetter or drier than usual
+- [x] Start of the rains and planting window, using the definition above
+- [x] Dry spell warning: 7 or more dry days ahead during the growing season
+- [x] Heavy rain alert, using the level above
+- [x] Harvest window: 5 or more dry days in a row during a crop's harvest period
+- [x] Confidence from the chance of rain: possible, likely, very likely
+- [x] Limits: one weekly message per woreda, and at most one urgent alert a day, most serious first
+- [x] `manage.py explain_advisories --woreda <name> --date <date>`: prints which rules fired and why
+- [x] Replay the last three seasons and write `docs/replay.md`: how many messages a farmer in each woreda would have received
 
 **Done when** every rule is tested just below, at and just above its threshold, and with missing data.
 

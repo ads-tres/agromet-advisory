@@ -1,0 +1,19 @@
+crop,name_am,name_om,stage,start,end
+Barley,ገብስ,Garbuu,planting,06-10,07-10
+Barley,ገብስ,Garbuu,growing,06-25,10-09
+Barley,ገብስ,Garbuu,harvest,10-10,11-20
+Chickpea,ሽምብራ,Shumburaa,planting,08-25,09-20
+Chickpea,ሽምብራ,Shumburaa,growing,09-10,12-20
+Chickpea,ሽምብራ,Shumburaa,harvest,12-21,01-31
+Haricot bean,ቦሎቄ,Boloqqee,planting,06-25,07-20
+Haricot bean,ቦሎቄ,Boloqqee,growing,07-10,09-19
+Haricot bean,ቦሎቄ,Boloqqee,harvest,09-20,10-31
+Maize,በቆሎ,Boqqolloo,planting,04-20,06-20
+Maize,በቆሎ,Boqqolloo,growing,05-15,09-30
+Maize,በቆሎ,Boqqolloo,harvest,10-01,11-30
+Teff,ጤፍ,Xaafii,planting,07-01,08-10
+Teff,ጤፍ,Xaafii,growing,07-20,10-31
+Teff,ጤፍ,Xaafii,harvest,11-01,12-20
+Wheat,ስንዴ,Qamadii,planting,06-20,07-20
+Wheat,ስንዴ,Qamadii,growing,07-05,10-31
+Wheat,ስንዴ,Qamadii,harvest,11-01,12-15

@@ -1,0 +1,168 @@
+"""The rule settings and the farming calendar."""
+
+from dataclasses import fields
+
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models, transaction
+
+from geo.models import Named, Zone
+
+from .engine import Stage, Thresholds
+from .engine.calendar import YearlyPeriod
+
+
+class ThresholdSet(models.Model):
+    """The numbers the rules use. One set is in use at a time; old ones are kept."""
+
+    version = models.CharField(max_length=40, unique=True)
+    in_use = models.BooleanField(default=False)
+    source = models.TextField(help_text="Where the numbers come from")
+    approved_by = models.CharField(max_length=120, blank=True)
+    approved_on = models.DateField(null=True, blank=True)
+
+    rainy_day_mm = models.FloatField("a rainy day has at least (mm)")
+
+    heavy_rain_mm = models.FloatField("heavy rain is more than (mm in a day)")
+    heavy_rain_lookahead_days = models.PositiveSmallIntegerField("look ahead (days)")
+
+    onset_total_mm = models.FloatField("rain that starts the season (mm)")
+    onset_days = models.PositiveSmallIntegerField("within (days)")
+    onset_rainy_days = models.PositiveSmallIntegerField("on at least (rainy days)")
+    onset_max_dry_days = models.PositiveSmallIntegerField("then no dry stretch over (days)")
+    onset_check_days = models.PositiveSmallIntegerField("in the following (days)")
+    onset_lookahead_days = models.PositiveSmallIntegerField("look ahead (days)")
+
+    dry_spell_days = models.PositiveSmallIntegerField("a dry spell is at least (days)")
+    dry_spell_lookahead_days = models.PositiveSmallIntegerField("starts within (days)")
+
+    harvest_dry_days = models.PositiveSmallIntegerField("harvesting needs at least (dry days)")
+    harvest_lookahead_days = models.PositiveSmallIntegerField("starts within (days)")
+
+    wet_week_from_days = models.PositiveSmallIntegerField("a wet week has at least (rainy days)")
+    dry_week_up_to_days = models.PositiveSmallIntegerField("a dry week has at most (rainy days)")
+    drier_below_percent = models.FloatField("drier than usual below (% of usual)")
+    wetter_above_percent = models.FloatField("wetter than usual above (% of usual)")
+    compare_from_week_mm = models.FloatField("compare only when usual is at least (mm a week)")
+
+    likely_from_percent = models.PositiveSmallIntegerField('"likely" from a chance of (%)')
+    very_likely_from_percent = models.PositiveSmallIntegerField('"very likely" from (%)')
+    min_known_percent = models.PositiveSmallIntegerField(
+        "days of the season that must be known (%)"
+    )
+
+    class Meta:
+        ordering = ["-id"]
+        verbose_name = "rule settings"
+        verbose_name_plural = "rule settings"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["in_use"], condition=models.Q(in_use=True), name="one_set_in_use"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return self.version
+
+    @transaction.atomic
+    def save(self, *args, **kwargs):
+        if self.in_use:
+            ThresholdSet.objects.exclude(pk=self.pk).filter(in_use=True).update(in_use=False)
+        super().save(*args, **kwargs)
+
+    def validate_constraints(self, exclude=None):
+        # Putting a new set in use takes the old one out, so that isn't a mistake in a form.
+        super().validate_constraints(exclude={*(exclude or ()), "in_use"})
+
+    def as_thresholds(self) -> Thresholds:
+        return Thresholds(**{field.name: getattr(self, field.name) for field in fields(Thresholds)})
+
+
+class YearlyWindow(models.Model):
+    """A part of the year that comes back every year. It may cross into January."""
+
+    start_month = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(12)]
+    )
+    start_day = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(31)]
+    )
+    end_month = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(12)]
+    )
+    end_day = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(31)]
+    )
+
+    class Meta:
+        abstract = True
+
+    @property
+    def period(self) -> YearlyPeriod:
+        return YearlyPeriod(self.start_month, self.start_day, self.end_month, self.end_day)
+
+
+class Season(Named, YearlyWindow):
+    """Belg, Kiremt and Bega. A zone's own dates win over the national ones."""
+
+    zone = models.ForeignKey(
+        Zone,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="seasons",
+        help_text="Empty: the whole country",
+    )
+    is_rainy = models.BooleanField("rainy season", default=True)
+
+    class Meta:
+        ordering = ["zone", "start_month"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["zone", "name_en"], name="one_season_per_zone", nulls_distinct=False
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.name_en}, {self.zone}" if self.zone_id else self.name_en
+
+
+class Crop(Named):
+    class Meta(Named.Meta):
+        constraints = [models.UniqueConstraint(fields=["name_en"], name="one_crop_name")]
+
+
+class CropWindow(YearlyWindow):
+    """When a crop is planted, grows or is harvested in a zone."""
+
+    class Stages(models.TextChoices):
+        PLANTING = Stage.PLANTING, "Planting"
+        GROWING = Stage.GROWING, "Growing"
+        HARVEST = Stage.HARVEST, "Harvest"
+
+    zone = models.ForeignKey(Zone, on_delete=models.CASCADE, related_name="crop_windows")
+    crop = models.ForeignKey(Crop, on_delete=models.PROTECT, related_name="windows")
+    stage = models.CharField(max_length=10, choices=Stages)
+    source = models.CharField(max_length=250)
+    approved_by = models.CharField(
+        max_length=120, blank=True, help_text="Empty: a sample, not approved"
+    )
+
+    class Meta:
+        ordering = ["zone", "crop", "start_month"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["zone", "crop", "stage"], name="one_window_per_crop_and_stage"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.crop}, {self.get_stage_display().lower()}, {self.zone}"
+
+    @property
+    def is_approved(self) -> bool:
+        return bool(self.approved_by)
+
+    def clean(self):
+        if self.approved_by and self.source.lower().startswith("sample"):
+            raise ValidationError({"source": "Name the office or document that gave these dates."})

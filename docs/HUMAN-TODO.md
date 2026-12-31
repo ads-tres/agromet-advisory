@@ -23,7 +23,7 @@ Claude Code: add an item when you find something new. Don't remove items; tick t
 
 - [ ] A server in Ethiopia
 - [ ] Registration with the Ethiopian Communications Authority as a data controller, and a lawyer's check of the consent wording
-- [ ] An agreement with EMI for its forecasts, including its view on the start-of-rains definition
+- [ ] An agreement with EMI for its forecasts, and its approval of the rule settings (in the admin under Advisories, Rule settings): heavy rain, start of the rains, dry spells, and what counts as likely
 - [ ] An agreement with the regional agriculture bureau for the pilot
 
 ## Only if Claude Code runs in the cloud
