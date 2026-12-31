@@ -35,7 +35,7 @@ The sample shapes and weather are made up. The commands for the real data are un
 
 - Officers' pages: http://localhost:8000/
 - Admin: http://localhost:8000/admin/
-- API docs: http://localhost:8000/api/docs
+- API docs: http://localhost:8000/api/docs. Totals for ministry systems are at `/api/reach`, with a key from `REACH_API_KEY`
 - Health check: http://localhost:8000/api/health
 
 ## Run it without Docker

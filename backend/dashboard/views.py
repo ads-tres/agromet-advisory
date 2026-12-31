@@ -1,11 +1,13 @@
 """The officers' pages. All forms work without JavaScript; HTMX only saves a page load."""
 
+import csv
+from dataclasses import fields
 from datetime import timedelta
 
 from django.contrib import messages as notices
 from django.contrib.auth.views import LoginView
 from django.core.paginator import Paginator
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -23,8 +25,11 @@ from climate.summary import summarise
 from config.clock import today
 from geo.svg import Shape, draw
 from messaging.gateways import get_gateway
+from telegram_bot.models import Agent, FieldReport
 
+from . import reach
 from .access import officer_page
+from .charts import week_bars
 from .forms import LoginForm, RejectForm, WarningForm, WordsForm
 
 
@@ -316,7 +321,7 @@ def scripts(request, pk: int):
     return render(request, "dashboard/scripts.html", {"batch": chosen, "parts": parts})
 
 
-# --- Weather and log -------------------------------------------------------------------
+# --- Weather ---------------------------------------------------------------------------
 
 RAIN_CLASSES = {
     "much below normal": "r1",
@@ -350,6 +355,94 @@ def weather(request):
         "day": today(),
     }
     return render(request, "dashboard/weather.html", context)
+
+
+# --- Reach -----------------------------------------------------------------------------
+
+WEEKS = 12
+
+
+def _reach(request) -> dict:
+    """Numbers for the officer's woredas over the last weeks, small groups hidden."""
+    woredas = list(request.officer.woredas())
+    mondays = reach.weeks_until(today(), WEEKS)
+    weeks = reach.count_weeks(woredas, mondays)
+    totals = {day: reach.total(week) for day, week in weeks.items()}
+    # From the first to the newest week with messages. A week that isn't sent yet would
+    # look as if everything had stopped.
+    sent = [day for day in mondays if totals[day]["all"].sent] or mondays[-1:]
+    mondays, chosen = [day for day in mondays if sent[0] <= day <= sent[-1]], sent[-1]
+    group = request.GET.get("group") if request.GET.get("group") in reach.GROUPS else "all"
+    top = max(totals[day]["all"].delivered for day in mondays)
+    return {
+        "week": chosen,
+        "week_end": chosen + timedelta(days=6),
+        "group": group,
+        "groups": reach.GROUPS,
+        "rows": [(w, weeks[chosen][w.pk][group].hidden()) for w in woredas],
+        "together": totals[chosen][group].hidden(),
+        "by_group": {name: totals[chosen][name].hidden() for name in reach.GROUPS},
+        "trend": [
+            (day, {name: totals[day][name].hidden() for name in reach.GROUPS})
+            for day in reversed(mondays)
+        ],
+        "charts": [
+            week_bars(label, [(d, reach.hide(totals[d][name].delivered)) for d in mondays], top)
+            for name, label in reach.GROUPS.items()
+        ],
+        "smallest": reach.SMALLEST_GROUP,
+        "woreda_count": len(woredas),
+        "alerts": Batch.objects.filter(
+            zone__in=request.officer.zones(), status=Batch.Status.SENT, day__gte=mondays[0]
+        )
+        .exclude(kind=Batch.Kind.WEEKLY)
+        .count(),
+    }
+
+
+@officer_page
+def reach_page(request):
+    return render(request, "dashboard/reach.html", _reach(request))
+
+
+@officer_page
+def reach_summary(request):
+    """One page to print for officials."""
+    context = _reach(request)
+    woredas = request.officer.woredas()
+    since = context["trend"][-1][0]
+    context |= {
+        "reports": FieldReport.objects.filter(
+            woreda__in=woredas, created_at__date__gte=since
+        ).count(),
+        "agents": Agent.objects.filter(
+            woreda__in=woredas, is_active=True, telegram_id__isnull=False
+        ).count(),
+        "weeks": WEEKS,
+        "day": today(),
+    }
+    return render(request, "dashboard/reach_summary.html", context)
+
+
+@officer_page
+def reach_export(request):
+    woredas = list(request.officer.woredas())
+    mondays = reach.weeks_until(today(), WEEKS)
+    response = HttpResponse("\ufeff", content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="reach.csv"'
+    sheet = csv.writer(response)
+    steps = [field.name for field in fields(reach.Numbers)]
+    sheet.writerow(["week from", "woreda", "group", *steps])
+    for day, week in reach.count_weeks(woredas, mondays).items():
+        for woreda in woredas:
+            for group, label in reach.GROUPS.items():
+                shown = week[woreda.pk][group].hidden()
+                numbers = ["under 5" if shown[step] is None else shown[step] for step in steps]
+                sheet.writerow([day, woreda, label, *numbers])
+    return response
+
+
+# --- Log -------------------------------------------------------------------------------
 
 
 @officer_page(senders_only=True)

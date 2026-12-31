@@ -67,6 +67,13 @@ details summary{cursor:pointer;font-size:12px}
 .strip .rain{fill:var(--rain)}.strip .heavy{fill:var(--clay)}
 .wide .strip{max-width:300px;margin-bottom:14px}
 
+.charts{display:flex;flex-wrap:wrap;gap:10px 40px;margin:6px 0 18px}
+.weeks{margin:0;flex:0 1 312px}.weeks figcaption{font-weight:bold;margin-bottom:2px}
+.weeks svg{width:100%;font:11px Verdana,"DejaVu Sans",sans-serif}
+.weeks path{stroke:#8a9584}.weeks .rain{fill:var(--rain)}.weeks .touch{fill:transparent}.week:hover .touch{fill:var(--ground)}
+.big{display:flex;flex-wrap:wrap;gap:10px 44px;margin:14px 0 20px}
+.big div{max-width:210px}.big b{display:block;font-size:34px;line-height:1.15;font-weight:normal}
+
 label,legend{display:block;font-weight:bold;margin-bottom:4px}
 input:not([type=checkbox],[type=radio]),select,textarea{font:inherit;font-size:16px;width:100%;padding:8px;border:1px solid #555;border-radius:2px;background:#fff}
 textarea{line-height:1.5}
@@ -110,4 +117,5 @@ main{padding:12px 0}.sheet{padding:16px}.after{padding:0 16px}.who{margin-left:0
 .sheet table{display:block;overflow-x:auto}
 }
 @media (max-width:420px){.message{grid-template-columns:minmax(0,1fr)}.rain{max-width:220px}}
-@media print{.top,.decide,.demo,button,.button{display:none}body{background:#fff}}
+@page{size:A4;margin:14mm}
+@media print{.top,.decide,.demo,.filter,button,.button,.skip{display:none}body{background:#fff;font-size:11px}main{padding:0;max-width:none}.sheet{padding:0;margin:0;border:0}.big b{font-size:26px}th,td{padding:4px 10px 4px 0}.weeks{flex:0 1 200px}}

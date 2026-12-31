@@ -14,12 +14,13 @@
 <p class="name"><a href="/">AgroMet Advisory</a></p>
 {% if request.officer %}
 <nav aria-label="Pages">
-{% url 'home' as home_url %}{% url 'farmers' as farmers_url %}{% url 'reports' as reports_url %}{% url 'replies' as replies_url %}{% url 'history' as history_url %}{% url 'weather' as weather_url %}{% url 'log' as log_url %}
+{% url 'home' as home_url %}{% url 'farmers' as farmers_url %}{% url 'reports' as reports_url %}{% url 'replies' as replies_url %}{% url 'history' as history_url %}{% url 'weather' as weather_url %}{% url 'log' as log_url %}{% url 'reach' as reach_url %}
 <a href="{{ home_url }}"{% if request.path == home_url %} aria-current="page"{% endif %}>This week</a>
 <a href="{{ weather_url }}"{% if request.path == weather_url %} aria-current="page"{% endif %}>Weather</a>
 <a href="{{ farmers_url }}"{% if farmers_url in request.path %} aria-current="page"{% endif %}>Farmers</a>
 <a href="{{ reports_url }}"{% if reports_url in request.path or "/agents/" in request.path %} aria-current="page"{% endif %}>Field reports</a>
 <a href="{{ replies_url }}"{% if request.path == replies_url %} aria-current="page"{% endif %}>Replies{% if unread_replies %} ({{ unread_replies }}){% endif %}</a>
+<a href="{{ reach_url }}"{% if reach_url in request.path %} aria-current="page"{% endif %}>Reach</a>
 <a href="{{ history_url }}"{% if request.path == history_url %} aria-current="page"{% endif %}>Earlier messages</a>
 {% if request.officer.can_send %}<a href="{{ log_url }}"{% if request.path == log_url %} aria-current="page"{% endif %}>Log</a>{% endif %}
 </nav>

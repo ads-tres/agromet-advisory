@@ -19,5 +19,8 @@ urlpatterns = [
     path("length/<slug:language>/", views.length, name="length"),
     path("warnings/new/", views.add_warning, name="add_warning"),
     path("weather/", views.weather, name="weather"),
+    path("reach/", views.reach_page, name="reach"),
+    path("reach/summary/", views.reach_summary, name="reach_summary"),
+    path("reach/reach.csv", views.reach_export, name="reach_export"),
     path("log/", views.log, name="log"),
 ]

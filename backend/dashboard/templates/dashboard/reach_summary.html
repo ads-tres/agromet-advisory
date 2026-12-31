@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}{% load dashboard_tags %}
+{% block title %}Weather advice for farmers: summary{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>Weather advice for farmers, {{ request.officer.place }}</h1>
+<p class="dates">{% days day %} <span>{% ethiopian_days day %}</span></p>
+{% if demo_mode %}<p class="hold">A demo with made-up farmers and weather. These are not real results.</p>{% endif %}
+<p>Each week, farmers get one message in Amharic or Afaan Oromo with the weather for their own woreda and one thing to do. An agriculture officer checks every message before it's sent.</p>
+<div class="big">
+<div><b>{% with n=by_group.all.registered %}{% include "dashboard/_n.html" %}{% endwith %}</b>farmers registered in {{ woreda_count }} woreda{{ woreda_count|pluralize }}</div>
+<div><b>{% with n=by_group.all.delivered %}{% include "dashboard/_n.html" %}{% endwith %}</b>got the message in the week of {% days week week_end %}</div>
+<div><b>{% with n=by_group.women.delivered %}{% include "dashboard/_n.html" %}{% endwith %}</b>of them are women</div>
+<div><b>{% with n=by_group.youth.delivered %}{% include "dashboard/_n.html" %}{% endwith %}</b>of them are 15 to 29 years old</div>
+</div>
+<p>{% if by_group.all.answered and by_group.all.useful %}{{ by_group.all.answered }} farmers answered, and {{ by_group.all.useful }} of them found the message useful.{% endif %} {% if alerts %}Besides, {{ alerts }} {% if alerts == 1 %}alert or warning{% else %}alerts and warnings{% endif %} went out in the last {{ weeks }} weeks.{% endif %} {% if agents %}{{ agents }} development agent{{ agents|pluralize }} use{{ agents|pluralize:"s," }} the service on Telegram and sent {{ reports }} field report{{ reports|pluralize }}.{% endif %}</p>
+<h2>Farmers who got the message, week by week</h2>
+<div class="charts">{% for chart in charts %}{{ chart }}{% endfor %}</div>
+<h2>By woreda, week of {% days week week_end %}</h2>
+<table>
+<thead><tr><th scope="col">Woreda</th><th scope="col" class="n">Registered</th><th scope="col" class="n">Sent</th><th scope="col" class="n">Delivered</th><th scope="col" class="n">Answered</th><th scope="col" class="n">Found it useful</th></tr></thead>
+<tbody>{% for woreda, row in rows %}<tr><th scope="row">{{ woreda }}</th>{% for n in row.values %}<td class="n">{% include "dashboard/_n.html" %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+<p class="credit">Women and young people are counted only when they told us. Groups of fewer than {{ smallest }} people are hidden.</p>
+<p class="buttons"><a class="button" href="{% url 'reach' %}">Back</a></p>
+</section>
+{% endblock %}

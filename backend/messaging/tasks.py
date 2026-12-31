@@ -9,6 +9,7 @@ from django.utils import timezone
 from advisories.models import Batch
 
 from .delivery import deliver, queue
+from .demo import simulate
 from .gateways import TryLater, get_gateway
 from .models import OutboundMessage
 
@@ -24,7 +25,15 @@ def send_batch(batch_id: int) -> int:
     numbers = list(waiting.values_list("pk", flat=True))
     for number in numbers:
         send_one.delay(number)
+    if settings.DEMO_MODE and not get_gateway().is_real:
+        simulate_answers.apply_async([batch_id], countdown=20)
     return len(numbers)
+
+
+@shared_task(name="messaging.simulate_answers")
+def simulate_answers(batch_id: int) -> int:
+    """In a demo, made-up farmers seem to answer a few seconds later."""
+    return simulate(Batch.objects.get(pk=batch_id))
 
 
 @shared_task(name="messaging.send_waiting")

@@ -1,0 +1,22 @@
+{% extends "dashboard/base.html" %}{% load dashboard_tags %}
+{% block title %}Reach{% endblock %}
+{% block main %}
+<section class="sheet">
+<div class="head"><div><h1>Who the weekly message reached</h1>
+<p class="dates">Week of {% days week week_end %} <span>{% ethiopian_days week week_end %}</span></p></div>
+<div class="summary"><a class="button" href="{% url 'reach_summary' %}">Page to print</a> <a class="button" href="{% url 'reach_export' %}">Download as a spreadsheet</a></div></div>
+<p class="filter">Show {% for value, label in groups.items %}<a href="?group={{ value }}"{% if group == value %} aria-current="true"{% endif %}>{{ label|lower }}</a> {% endfor %}</p>
+<table>
+<thead><tr><th scope="col">Woreda</th><th scope="col" class="n">Registered</th><th scope="col" class="n">Sent</th><th scope="col" class="n">Delivered</th><th scope="col" class="n">Answered</th><th scope="col" class="n">Found it useful</th></tr></thead>
+<tbody>{% for woreda, row in rows %}<tr><th scope="row">{{ woreda }}</th>{% for n in row.values %}<td class="n">{% include "dashboard/_n.html" %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+<tfoot><tr><th scope="row">Together</th>{% for n in together.values %}<td class="n">{% include "dashboard/_n.html" %}</td>{% endfor %}</tr></tfoot>
+</table>
+<h2>Farmers who got the message, week by week</h2>
+<div class="charts">{% for chart in charts %}{{ chart }}{% endfor %}</div>
+<table>
+<thead><tr><th scope="col">Week from</th>{% for label in groups.values %}<th scope="col" class="n">{{ label }}</th>{% endfor %}<th scope="col" class="n">Answered</th><th scope="col" class="n">Found it useful</th></tr></thead>
+<tbody>{% for day, by in trend %}<tr><th scope="row">{% days day %}</th>{% with n=by.all.delivered %}<td class="n">{% include "dashboard/_n.html" %}</td>{% endwith %}{% with n=by.women.delivered %}<td class="n">{% include "dashboard/_n.html" %}</td>{% endwith %}{% with n=by.youth.delivered %}<td class="n">{% include "dashboard/_n.html" %}</td>{% endwith %}{% with n=by.all.answered %}<td class="n">{% include "dashboard/_n.html" %}</td>{% endwith %}{% with n=by.all.useful %}<td class="n">{% include "dashboard/_n.html" %}</td>{% endwith %}</tr>{% endfor %}</tbody>
+</table>
+<p class="credit">Women and young people are counted only when they told us. Groups of fewer than {{ smallest }} people are hidden, so that nobody can be recognised. {% if alerts %}Besides the weekly messages, {{ alerts }} {% if alerts == 1 %}alert or warning{% else %}alerts and warnings{% endif %} went out.{% endif %}</p>
+</section>
+{% endblock %}
