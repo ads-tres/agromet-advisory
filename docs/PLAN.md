@@ -87,6 +87,11 @@ Claude Code follows this loop in every session.
 | Maps | Drawn as SVG from simplified boundaries. No map tiles. |
 | Time | Stored in UTC, shown and scheduled in Africa/Addis_Ababa. |
 | Made-up woreda shapes | `load_boundaries --sample` loads rough shapes named after East Shewa's woredas, with codes that start with `SAMPLE`. Loading the real file removes them. |
+| How messages are put together | A statement, an action and a few words, inside a frame for SMS, voice or radio. Each piece is translated and checked once, instead of 48 whole templates. |
+| Actions | One for each kind of message, taken from EMI's bulletins of 2024 to 2026, with the link. Each still needs an office's approval for the zone. |
+| Words for confidence | Dry forecasts say "the chance of dry weather is high". "No rain, high chance" could be read the wrong way. |
+| Dates in messages | The Ethiopian calendar. Days of the week when everything is within 7 days, otherwise a date. |
+| End of an SMS | "-Meteorology" when the forecast is EMI's, "-Only a test" in the demo. |
 | Seasons | EMI's three: Belg from February to May, Kiremt from June to September, Bega from October to January. A zone can have its own dates. |
 | Likely and very likely | A chance of rain from 60% is "likely" and from 80% "very likely". Below that, "possible". This is the project's own starting point; EMI should confirm it. |
 | Dry spell warnings | Only in a rainy season, and only while a crop is growing. Dry weeks in Bega are normal. |
@@ -159,13 +164,13 @@ Branch `step-4-rules`, folder `advisories/engine/`. Plain Python with no databas
 
 Branch `step-5-messages`, app `advisories`.
 
-- [ ] Templates by product, language and channel, with `{woreda}`, `{days}` and `{action}`. Draft or Reviewed, with the reviewer's name and date. Any edit sets it back to Draft.
-- [ ] Action texts, each with a source link and who approved it. Take the first set only from published EMI bulletins. No rates, doses or product names.
-- [ ] Day names and day ranges in both languages
-- [ ] SMS length counter for both scripts. In Afaan Oromo, replace curly apostrophes with straight ones, because a single curly one cuts the limit from 160 to 70.
-- [ ] A test that fills every template with every demo woreda's name and fails if one is too long
-- [ ] Voice script for each message, and a one-page weekly radio script for the zone
-- [ ] `docs/translations.md` for reviewers: English meaning, draft, and a column for corrections
+- [x] Templates by product, language and channel, with `{woreda}`, `{days}` and `{action}`. Draft or Reviewed, with the reviewer's name and date. Any edit sets it back to Draft.
+- [x] Action texts, each with a source link and who approved it. Take the first set only from published EMI bulletins. No rates, doses or product names.
+- [x] Day names and day ranges in both languages
+- [x] SMS length counter for both scripts. In Afaan Oromo, replace curly apostrophes with straight ones, because a single curly one cuts the limit from 160 to 70.
+- [x] A test that fills every template with every demo woreda's name and fails if one is too long
+- [x] Voice script for each message, and a one-page weekly radio script for the zone
+- [x] `docs/translations.md` for reviewers: English meaning, draft, and a column for corrections
 
 **Done when** every product has a message in both languages within the length limit, and a Draft template is refused for real sending.
 

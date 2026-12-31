@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Crop, CropWindow, Season, ThresholdSet
+from .models import Crop, CropWindow, MessageText, Season, ThresholdSet
 
 
 @admin.register(ThresholdSet)
@@ -84,3 +84,29 @@ class CropWindowAdmin(admin.ModelAdmin):
     @admin.display(boolean=True, description="approved")
     def is_approved(self, window):
         return window.is_approved
+
+
+@admin.register(MessageText)
+class MessageTextAdmin(admin.ModelAdmin):
+    list_display = ("meaning", "text", "language", "kind", "status", "reviewed_by", "approved_by")
+    list_filter = ("status", "language", "kind")
+    search_fields = ("text", "meaning", "key")
+    readonly_fields = ("kind", "key", "language", "meaning")
+    fieldsets = (
+        (None, {"fields": ("meaning", "language", "text", "kind", "key")}),
+        (
+            "Language check",
+            {
+                "fields": ("status", "reviewed_by", "reviewed_on"),
+                "description": "Changing the text sends it back to Draft. Save the new text "
+                "first, then mark it as reviewed.",
+            },
+        ),
+        ("Advice", {"fields": ("source", "source_url", "approved_by")}),
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

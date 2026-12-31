@@ -5,6 +5,8 @@ from django.core.management.base import BaseCommand, CommandError
 from advisories.engine import evaluate
 from advisories.engine.limits import choose
 from advisories.inputs import thresholds, weather_for
+from advisories.languages import LANGUAGES
+from advisories.messages import SMS, MissingText, is_official, render
 from advisories.models import ThresholdSet
 from config.clock import today
 from geo.models import Woreda
@@ -44,3 +46,12 @@ class Command(BaseCommand):
             "\nIf this were a weekly day, farmers would get: "
             + (", ".join(advisory.product.value for advisory in chosen) or "nothing")
         )
+        official = is_official(woreda, day)
+        for advisory in chosen:
+            for language, name in LANGUAGES.items():
+                try:
+                    message = render(advisory, woreda, language, SMS, day, official)
+                except MissingText as error:
+                    self.stdout.write(self.style.WARNING(f"\n{error}"))
+                    return
+                self.stdout.write(f"\n{name}, {message.size}:\n  {message.text}")

@@ -1,5 +1,6 @@
-"""The rule settings and the farming calendar."""
+"""The rule settings, the farming calendar and the texts of the messages."""
 
+import re
 from dataclasses import fields
 
 from django.core.exceptions import ValidationError
@@ -10,6 +11,7 @@ from geo.models import Named, Zone
 
 from .engine import Stage, Thresholds
 from .engine.calendar import YearlyPeriod
+from .languages import LANGUAGES
 
 
 class ThresholdSet(models.Model):
@@ -166,3 +168,102 @@ class CropWindow(YearlyWindow):
     def clean(self):
         if self.approved_by and self.source.lower().startswith("sample"):
             raise ValidationError({"source": "Name the office or document that gave these dates."})
+
+
+class MessageText(models.Model):
+    """One piece of a message in one language.
+
+    A message is put together from a statement ("heavy rain is expected"), an
+    action ("clean the drains"), a few words, and the frame of its channel. So
+    each piece is translated and checked only once.
+    """
+
+    class Kind(models.TextChoices):
+        STATEMENT = "statement", "Statement"
+        ACTION = "action", "Action"
+        WORD = "word", "Word"
+        FRAME = "frame", "Frame"
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        REVIEWED = "reviewed", "Reviewed"
+
+    # The blanks each kind may use. A frame must use all of its own.
+    BLANKS = {
+        "statement": {"days", "count", "season"},
+        "action": set(),
+        "word": set(),
+        "sms": {"woreda", "statement", "confidence", "action", "source"},
+        "voice": {"woreda", "statement", "confidence", "action", "source"},
+        "radio_line": {"woreda", "statement", "confidence", "action"},
+        "radio_opening": {"zone"},
+        "radio_closing": {"source"},
+    }
+
+    kind = models.CharField(max_length=10, choices=Kind)
+    key = models.CharField(max_length=30)
+    language = models.CharField(max_length=2, choices=list(LANGUAGES.items()))
+    text = models.TextField()
+    meaning = models.TextField("meaning in English")
+
+    status = models.CharField(max_length=10, choices=Status, default=Status.DRAFT)
+    reviewed_by = models.CharField("checked by", max_length=120, blank=True)
+    reviewed_on = models.DateField("checked on", null=True, blank=True)
+
+    source = models.CharField(
+        "source of the advice", max_length=200, blank=True, help_text="Needed for actions"
+    )
+    source_url = models.URLField("link to the source", blank=True, max_length=300)
+    approved_by = models.CharField(
+        "advice approved by",
+        max_length=120,
+        blank=True,
+        help_text="The office that approved this advice for the zone. Needed for actions.",
+    )
+
+    class Meta:
+        ordering = ["kind", "key", "language"]
+        verbose_name = "message text"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["kind", "key", "language"], name="one_text_per_language"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()}: {self.key} ({self.get_language_display()})"
+
+    def save(self, *args, **kwargs):
+        """Changing the words always sends the text back to Draft."""
+        before = MessageText.objects.filter(pk=self.pk).values_list("text", flat=True).first()
+        if before is not None and before != self.text:
+            self.status = self.Status.DRAFT
+            self.reviewed_by, self.reviewed_on = "", None
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = {
+                    *kwargs["update_fields"],
+                    "status",
+                    "reviewed_by",
+                    "reviewed_on",
+                }
+        super().save(*args, **kwargs)
+
+    def clean(self):
+        used = set(re.findall(r"\{(.*?)\}", self.text))
+        allowed = self.BLANKS.get(self.key if self.kind == self.Kind.FRAME else self.kind, set())
+        if wrong := used - allowed:
+            raise ValidationError({"text": f"These blanks can't be used here: {_blanks(wrong)}"})
+        if self.kind == self.Kind.FRAME and (missing := allowed - used):
+            raise ValidationError({"text": f"These blanks are missing: {_blanks(missing)}"})
+        if self.status == self.Status.REVIEWED and not (self.reviewed_by and self.reviewed_on):
+            raise ValidationError({"reviewed_by": "Say who checked this text, and when."})
+        if self.kind == self.Kind.ACTION and not self.source:
+            raise ValidationError({"source": "Say where this advice comes from."})
+
+    @property
+    def is_reviewed(self) -> bool:
+        return self.status == self.Status.REVIEWED
+
+
+def _blanks(names: set[str]) -> str:
+    return ", ".join(f"{{{name}}}" for name in sorted(names))
