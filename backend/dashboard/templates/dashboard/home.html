@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% block title %}This week's messages{% endblock %}
+{% block main %}
+{% for sheet in sheets %}{% include "dashboard/_sheet.html" with back="home" %}{% endfor %}
+{% if not weekly %}
+<section class="sheet">
+<h1>No messages for this week yet</h1>
+<p>They're written every Monday at 06:00, once the morning's forecast is in. To write them now, an administrator can run <code>make_messages</code>.</p>
+</section>
+{% endif %}
+<p class="after"><a class="button" href="{% url 'add_warning' %}">Add an official warning</a> For pests, hail or an EMI warning you've received.</p>
+{% endblock %}

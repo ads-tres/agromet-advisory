@@ -24,11 +24,15 @@ docker compose exec web python manage.py createsuperuser
 docker compose exec web python manage.py load_boundaries --sample
 docker compose exec web python manage.py set_demo_zone
 docker compose exec web python manage.py load_sample_weather
-docker compose exec web python manage.py weather_summary
+docker compose exec web python manage.py load_sample_calendar
+docker compose exec web python manage.py load_message_texts
+docker compose exec web python manage.py fetch_forecast --source sample
+docker compose exec web python manage.py make_messages
 ```
 
 The sample shapes and weather are made up. The commands for the real data are under "Real data" below.
 
+- Officers' pages: http://localhost:8000/
 - Admin: http://localhost:8000/admin/
 - API docs: http://localhost:8000/api/docs
 - Health check: http://localhost:8000/api/health
@@ -45,6 +49,8 @@ celery -A config worker -l info   # in a second terminal
 ```
 
 On another system, install Python 3.12+, PostgreSQL 16 with PostGIS 3, GDAL and Redis yourself, and use `localhost` in `.env` in place of `db` and `redis`.
+
+To add an officer, open the admin, add a user, and then add an officer with that user's role and place.
 
 ## Real data
 
@@ -80,7 +86,9 @@ backend/
   api/           JSON API (Django Ninja)
   geo/           regions, zones, woredas, kebeles, map drawing
   climate/       rainfall history and forecasts per woreda
-  advisories/    rule engine, message templates, officer approval
+  advisories/    rule engine, message texts, batches, approval and sending
+  dashboard/     officers' pages and roles
+  audit/         the log of who did what
   farmers/       registration and consent
   messaging/     SMS and voice delivery, replies
   telegram_bot/  bot for development agents

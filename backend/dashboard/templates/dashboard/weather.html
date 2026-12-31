@@ -1,0 +1,19 @@
+{% extends "dashboard/base.html" %}{% load dashboard_tags %}
+{% block title %}Weather{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>Rain in the last 30 days, compared with normal</h1>
+<p class="dates">Up to {% days day %} <span>{% ethiopian_days day %}</span></p>
+<div class="weather">
+<div>{{ map }}
+<ul class="legend">{% for name, css in legend %}<li><i class="{{ css }}"></i>{{ name|capfirst }}</li>{% endfor %}</ul>
+{% if made_up_map %}<p class="small">These shapes are made up. The real boundaries aren't loaded yet.</p>{% endif %}
+</div>
+<table>
+<thead><tr><th scope="col">Woreda</th><th scope="col" class="n">Rain</th><th scope="col" class="n">Usual</th><th scope="col">Compared</th><th scope="col">Next 7 days</th></tr></thead>
+<tbody>{% for s in summaries %}<tr><th scope="row">{{ s.woreda }}</th><td class="n">{{ s.past_mm|floatformat:0 }} mm</td><td class="n">{% if s.normal_mm is None %}not loaded{% else %}{{ s.normal_mm|floatformat:0 }} mm{% endif %}</td><td>{{ s.rain_class|capfirst }}{% if s.percent %}, {{ s.percent }}%{% endif %}</td><td>{% if s.next_week %}{{ s.next_week_mm|floatformat:0 }} mm on {{ s.next_week_rainy_days }} rainy day{{ s.next_week_rainy_days|pluralize }}{% else %}No forecast{% endif %}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+<p class="credit">Normal means 75 to 125% of the usual rain, as in EMI's bulletins. {% for source in sources %}{% if source.credit_url %}<a href="{{ source.credit_url }}">{{ source.credit }}</a>{% else %}{{ source.credit }}{% endif %} {% endfor %}</p>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}{% load dashboard_tags %}
+{% block title %}Edit the message for {{ message.woreda }}{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>Edit the message for {{ message.woreda }}</h1>
+<p>{{ message.get_product_display }}, {% days message.start message.end %}. {{ message.reason }}</p>
+<div class="rain wide">{% strip forecasts message %}</div>
+<form method="post">{% csrf_token %}
+{% for error in form.non_field_errors %}<p class="notice error" role="alert">{{ error }}</p>{% endfor %}
+{% for box in boxes %}{% include "dashboard/_box.html" %}{% endfor %}
+<p class="small">Keep the name of the area, the days and one thing to do. Give advice only from the bureau of agriculture, MoA or EIAR.</p>
+<p class="buttons"><button class="main">Save</button> <a class="button" href="{% url 'batch' message.batch_id %}#m{{ message.pk }}">Cancel</a></p>
+</form>
+</section>
+{% endblock %}

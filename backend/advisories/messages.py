@@ -1,7 +1,7 @@
 """Put an advisory into words, for an SMS, a voice call or the radio."""
 
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -11,8 +11,8 @@ from geo.models import Woreda, Zone
 
 from .engine import Advisory
 from .languages import LANGUAGES, OROMO, day_range, join, long_day_range, weekday
-from .models import MessageText, Season
-from .sms import MOST_PARTS, SmsSize, measure, plain
+from .models import MessageText, Season, blockers
+from .sms import plain, too_long
 
 SMS, VOICE, RADIO = "sms", "voice", "radio"
 MOST_VOICE_WORDS = 65  # about 30 seconds read calmly
@@ -48,8 +48,8 @@ class Rendered:
     text: str
     language: str
     channel: str
-    size: SmsSize | None = None
     blockers: list[str] = field(default_factory=list)
+    pieces: list[int] = field(default_factory=list)
 
 
 def fill(text: str, values: Mapping[str, str]) -> str:
@@ -79,19 +79,6 @@ def _confidence(texts: Texts, advisory: Advisory, language: str) -> str:
 
 def _capital(sentence: str) -> str:
     return sentence[:1].upper() + sentence[1:]
-
-
-def _blockers(used: Iterable[MessageText]) -> list[str]:
-    """Why this message can't go to real people yet."""
-    used = {text.pk: text for text in used}.values()
-    drafts = [str(text) for text in used if not text.is_reviewed]
-    unapproved = [str(t) for t in used if t.kind == Kind.ACTION and not t.approved_by]
-    found = []
-    if drafts:
-        found.append("Not checked by a speaker yet: " + ", ".join(sorted(drafts)))
-    if unapproved:
-        found.append("Advice not approved yet: " + ", ".join(sorted(unapproved)))
-    return found
 
 
 def is_official(woreda: Woreda, today: date) -> bool:
@@ -129,20 +116,13 @@ def render(
     )
     if language == OROMO:
         text = plain(text)
-    blockers = _blockers(texts.used)
-    size = None
+    problems = blockers(texts.used)
     if channel == SMS:
-        size = measure(text)
-        blockers += too_long(text, language)
+        problems += too_long(text, language)
     elif len(text.split()) > MOST_VOICE_WORDS:
-        blockers.append(f"{len(text.split())} words is more than 30 seconds.")
-    return Rendered(text, language, channel, size, blockers)
-
-
-def too_long(text: str, language: str) -> list[str]:
-    """A blocker when an SMS takes more parts than its language allows."""
-    size, most = measure(text), MOST_PARTS[language]
-    return [f"Too long: {size}. The most is {most} SMS."] if size.parts > most else []
+        problems.append(f"{len(text.split())} words is more than 30 seconds.")
+    pieces = [piece.pk for piece in texts.used]
+    return Rendered(text, language, channel, problems, pieces)
 
 
 def radio_script(
@@ -175,4 +155,4 @@ def radio_script(
         )
     source = texts.get(Kind.WORD, f"voice_{'official' if official else 'demo'}", language)
     lines.append(fill(texts.get(Kind.FRAME, "radio_closing", language), {"source": source}))
-    return Rendered("\n\n".join(lines), language, RADIO, blockers=_blockers(texts.used))
+    return Rendered("\n\n".join(lines), language, RADIO, blockers=blockers(texts.used))

@@ -8,6 +8,7 @@ from advisories.inputs import thresholds, weather_for
 from advisories.languages import LANGUAGES
 from advisories.messages import SMS, MissingText, is_official, render
 from advisories.models import ThresholdSet
+from advisories.sms import describe
 from config.clock import today
 from geo.models import Woreda
 
@@ -54,4 +55,5 @@ class Command(BaseCommand):
                 except MissingText as error:
                     self.stdout.write(self.style.WARNING(f"\n{error}"))
                     return
-                self.stdout.write(f"\n{name}, {message.size}:\n  {message.text}")
+                size = describe(message.text, language)
+                self.stdout.write(f"\n{name}, {size}:\n  {message.text}")

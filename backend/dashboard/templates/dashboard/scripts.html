@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}{% load dashboard_tags %}
+{% block title %}Radio and call scripts{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>Radio and call scripts</h1>
+<p>Made from the approved messages. If you changed the words of an SMS, make the same change when you read it out.</p>
+{% for part in parts %}
+<h2>{{ part.name }}, for the radio</h2>
+<div class="script" lang="{{ part.code }}">{{ part.radio.text|linebreaks }}</div>
+<details><summary>For voice calls, about 30 seconds each</summary>
+{% for woreda, text in part.calls %}<h3>{{ woreda }}</h3><p class="text" lang="{{ part.code }}">{{ text }}</p>{% endfor %}
+</details>
+{% empty %}<p>There are no approved messages to read out.</p>{% endfor %}
+<p class="buttons"><a class="button" href="{% url 'batch' batch.pk %}">Back to the messages</a></p>
+</section>
+{% endblock %}

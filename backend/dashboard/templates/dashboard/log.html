@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Log{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>Log</h1>
+<p>Who did what, and when. Nothing here can be changed or removed.</p>
+<form method="get" class="search"><label for="q">Find a name or a woreda</label><input id="q" name="q" value="{{ q }}"><button>Find</button></form>
+<table>
+<thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th></tr></thead>
+<tbody>{% for entry in page %}<tr><td class="when">{{ entry.at|date:"j M Y, H:i" }}</td><td>{{ entry.who }}</td><td>{{ entry.summary }}</td></tr>
+{% empty %}<tr><td colspan="3">{% if q %}Nothing matches "{{ q }}".{% else %}Nothing has happened yet.{% endif %}</td></tr>{% endfor %}</tbody>
+</table>
+{% include "dashboard/_pages.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}{% load dashboard_tags %}
+{% block title %}Earlier messages{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>Earlier messages</h1>
+<table>
+<thead><tr><th scope="col">Day</th><th scope="col">What</th><th scope="col">State</th></tr></thead>
+<tbody>{% for batch in page %}<tr><th scope="row"><a href="{% url 'batch' batch.pk %}">{% days batch.day %}</a></th><td>{{ batch.get_kind_display }}</td><td>{% if batch.is_sent %}Sent {{ batch.sent_at|date:"j F, H:i" }}{% else %}{{ batch.get_status_display }}{% endif %}</td></tr>
+{% empty %}<tr><td colspan="3">Nothing yet. The first messages are written on Monday at 06:00.</td></tr>{% endfor %}</tbody>
+</table>
+{% include "dashboard/_pages.html" %}
+</section>
+{% endblock %}

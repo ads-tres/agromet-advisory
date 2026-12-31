@@ -22,7 +22,7 @@ from advisories.languages import (
 from advisories.management.commands.export_translations import EXAMPLES
 from advisories.messages import SMS, VOICE, MissingText, Texts, is_official, radio_script, render
 from advisories.models import MessageText
-from advisories.sms import MOST_PARTS, measure, plain
+from advisories.sms import MOST_PARTS, describe, measure, plain, too_long
 from climate.models import ForecastDay
 from geo.models import Woreda
 
@@ -126,6 +126,17 @@ def test_a_curly_apostrophe_is_made_straight():
     assert plain("“Boo‘oo”  – …") == '"Boo\'oo" - ...'
 
 
+def test_a_length_in_words_for_officers():
+    assert describe("", AMHARIC) == "0 of 134 characters, 1 SMS"
+    assert describe("a" * 161, OROMO) == "161 of 160 characters, 2 SMS"
+    assert too_long("a" * 161, OROMO) == ["Too long: 161 of 160 characters, 2 SMS."]
+    assert too_long("a" * 160, OROMO) == []
+    # A stray letter from another script is easier to replace than to shorten around.
+    assert too_long("a" * 90 + "ሀ", OROMO) == [
+        "Replace ሀ: with it, only 70 characters fit in an SMS."
+    ]
+
+
 # --- Whole messages --------------------------------------------------------------------
 
 
@@ -138,7 +149,7 @@ def test_every_message_fits_for_every_demo_woreda(texts, language, official):
             for sure in Confidence:
                 found = advisory(action, sure=sure)
                 message = render(found, woreda, language, SMS, TODAY, official, loaded)
-                assert message.size.parts <= MOST_PARTS[language], f"{message.size} {message.text}"
+                assert measure(message.text).parts <= MOST_PARTS[language], message.text
                 assert woreda.name_in(language) in message.text
                 assert "{" not in message.text
 
@@ -158,8 +169,8 @@ def test_the_longest_message_fits_on_any_day_of_the_year(texts, language):
             start, end = furthest.get(action, (0, 6))
             found = advisory(action, start, end, Confidence.VERY_LIKELY, today)
             message = render(found, woreda, language, SMS, today, True, loaded)
-            longest = max(longest, message.size.letters)
-            assert not [b for b in message.blockers if "Too long" in b], message.text
+            longest = max(longest, measure(message.text).letters)
+            assert not too_long(message.text, language), message.text
     assert longest <= {AMHARIC: 134, OROMO: 160}[language]
 
 

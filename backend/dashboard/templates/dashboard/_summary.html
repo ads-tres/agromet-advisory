@@ -1,0 +1,15 @@
+<div class="summary" id="summary-{{ batch.pk }}"{% if changed %} hx-swap-oob="true"{% endif %}>
+{% if batch.is_sent %}
+<p>Sent {{ batch.sent_at|date:"j F, H:i" }} by {{ batch.sent_by.get_full_name|default:batch.sent_by.username }}</p>
+{% if request.officer.can_send and batch.kind != "official" %}<a class="button" href="{% url 'scripts' batch.pk %}">Radio and call scripts</a>{% endif %}
+{% else %}
+<p>{{ counts.waiting }} waiting, {{ counts.approved }} approved, {{ counts.rejected }} rejected</p>
+{% if counts.waiting %}
+<form method="post" action="{% url 'approve_waiting' batch.pk %}">{% csrf_token %}<button class="main">Approve {% if counts.waiting == total %}all {{ total }}{% else %}the other {{ counts.waiting }}{% endif %}</button></form>
+{% elif batch.status == "approved" and request.officer.can_send %}
+<a class="button main" href="{% url 'send' batch.pk %}">Go to sending</a>
+{% elif batch.status == "approved" %}
+<p class="small">The zone officer sends them.</p>
+{% endif %}
+{% endif %}
+</div>

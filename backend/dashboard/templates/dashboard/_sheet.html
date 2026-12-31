@@ -1,0 +1,18 @@
+{% load dashboard_tags %}{% with batch=sheet.batch %}
+<section class="sheet {{ batch.kind }}">
+<div class="head">
+<div>
+<h1>{% if batch.kind == "weekly" %}Messages for the week{% elif batch.kind == "urgent" %}Heavy rain alert{% else %}Official warning: {{ batch.get_topic_display|lower }}{% endif %}</h1>
+<p class="dates">{% if batch.kind == "weekly" %}{% days batch.day sheet.week_end %} <span>{% ethiopian_days batch.day sheet.week_end %}</span>{% else %}{% days batch.day %} <span>{% ethiopian_days batch.day %}</span>{% endif %}, {{ batch.zone }}</p>
+{% if batch.kind == "official" %}<p>Issued by {{ batch.source }}, {{ batch.reference|urlize }}</p>{% endif %}
+</div>
+{% include "dashboard/_summary.html" with counts=sheet.counts total=sheet.total %}
+</div>
+{% if sheet.problem and not batch.is_sent %}<p class="hold">{% if demo_mode %}These can only be sent in this demo{% else %}These can't go to farmers yet{% endif %}, because {{ sheet.problem }}.{% if request.user.is_staff %} <a href="{% url 'admin:advisories_messagetext_changelist' %}?status__exact=draft">See the texts</a>{% endif %}</p>{% endif %}
+<ol class="messages">
+{% for message in sheet.shown %}{% include "dashboard/_message.html" with forecasts=sheet.forecasts %}{% endfor %}
+</ol>
+{% if sheet.silent %}<p class="silent">No message for {{ sheet.silent|join:", " }}: there's no up-to-date forecast.</p>{% endif %}
+{% for source in sheet.sources %}<p class="credit">{% if source.credit_url %}<a href="{{ source.credit_url }}">{{ source.credit }}</a>{% else %}{{ source.credit }}{% endif %} The bars show rain in mm.</p>{% endfor %}
+</section>
+{% endwith %}

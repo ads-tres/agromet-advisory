@@ -1,0 +1,8 @@
+<div class="box">
+<label for="{{ box.field.id_for_label }}">{{ box.field.label }}</label>
+{{ box.field }}
+<p class="small" id="length-{{ box.field.name }}">{% include "dashboard/_length.html" with size=box.size %}</p>
+<div hidden hx-post="{% url 'length' box.field.name %}" hx-trigger="input delay:400ms from:#{{ box.field.id_for_label }}" hx-include="#{{ box.field.id_for_label }}, [name=csrfmiddlewaretoken]" hx-target="#length-{{ box.field.name }}"></div>
+{% for error in box.field.errors %}<p class="notice error" role="alert">{{ error }}</p>{% endfor %}
+{% if box.original %}<details><summary>As the system wrote it</summary><p lang="{{ box.field.name }}">{{ box.original }}</p></details>{% endif %}
+</div>
