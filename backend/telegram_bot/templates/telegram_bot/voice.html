@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Record {{ message }}{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>Record the message for {{ message.woreda }}</h1>
+<p>Read a text aloud on a phone and add the recording here. Development agents get it on Telegram, to play to farmers.</p>
+{% for part in parts %}
+<h2>{{ part.name }}{% if part.code in has %}, recorded{% endif %}</h2>
+<div class="script" lang="{{ part.code }}"><p>{{ part.text }}</p></div>
+{% endfor %}
+<h2>Add a recording</h2>
+<form method="post" enctype="multipart/form-data" class="form">{% csrf_token %}
+<div class="box"><label for="id_language">Language</label>{{ form.language }}</div>
+<div class="box"><label for="id_file">{{ form.file.label }}</label>{{ form.file }}{% for error in form.file.errors %}<p class="notice error" role="alert">{{ error }}</p>{% endfor %}<p class="small">MP3, M4A, OGG or WAV, about 30 seconds</p></div>
+<p class="buttons"><button class="main">Add the recording</button> <a class="button" href="{% url 'batch' message.batch_id %}">Back to the messages</a></p>
+</form>
+</section>
+{% endblock %}

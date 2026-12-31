@@ -127,6 +127,71 @@ The first one as a voice call:
 | Month 12 | ነሐሴ |  |
 | Month 13 | ጳጉሜን |  |
 
+### Agreement, read to a farmer at registration
+
+In English: We'll send you weather and farming messages by SMS and phone call. We keep only your phone number, name, language and kebele, and whether you're a woman or young if you want to say. We give them to nobody else. The messages are free. You can answer 1 if a message helped you, or 2 if it didn't. You can stop at any time, and have your details deleted, by sending the word to stop or by telling your development agent. Do you agree?
+
+> የአየር ሁኔታና የእርሻ መልእክቶችን በአጭር መልእክት (SMS) እና በስልክ ጥሪ እንልክልዎታለን። የምንይዘው ስልክ ቁጥርዎን፣ ስምዎን፣ ቋንቋዎንና ቀበሌዎን፣ ፈቃደኛ ከሆኑም ፆታዎንና የዕድሜ ክልልዎን ብቻ ነው። ለሌላ ለማንም አንሰጥም። መልእክቶቹ ነፃ ናቸው። መልእክቱ ከጠቀመዎት 1፣ ካልጠቀመዎት 2 ብለው መመለስ ይችላሉ። «አቁም» ብለው በመላክ ወይም ለልማት ጣቢያ ሠራተኛዎ በመንገር በማንኛውም ጊዜ ማቆምና መረጃዎን ማስጠፋት ይችላሉ። ይስማማሉ?
+
+### Telegram bot for development agents
+
+| English meaning | Draft | OK, or better wording |
+| --- | --- | --- |
+| This bot is for development agents. Ask your woreda office for a code, then send: /start CODE | ይህ ቦት ለልማት ጣቢያ ሠራተኞች ነው። ከወረዳ ጽሕፈት ቤትዎ ኮድ ጠይቀው /start ኮድ ብለው ይላኩ። |  |
+| This code doesn't work. It may be old or already used. Ask your woreda office for a new one. | ይህ ኮድ አይሠራም። ጊዜው ያለፈበት ወይም ጥቅም ላይ የዋለ ሊሆን ይችላል። ከወረዳ ጽሕፈት ቤትዎ አዲስ ኮድ ይጠይቁ። |  |
+| Your access was switched off. Ask your woreda office. | መዳረሻዎ ተቋርጧል። የወረዳ ጽሕፈት ቤትዎን ይጠይቁ። |  |
+| Welcome, {name}. You're linked to {woreda} woreda. | እንኳን ደህና መጡ {name}። ከ{woreda} ወረዳ ጋር ተገናኝተዋል። |  |
+| Which language should I use? | በየትኛው ቋንቋ ልጠቀም? |  |
+| What would you like to do? | ምን ማድረግ ይፈልጋሉ? |  |
+| This week's messages | የዚህ ሳምንት መልእክቶች |  |
+| Report from the field | የመስክ ሪፖርት |  |
+| Register a farmer | አርሶ አደር መዝግብ |  |
+| Change language | ቋንቋ ቀይር |  |
+| There are no approved messages for {woreda} this week. | ለ{woreda} በዚህ ሳምንት የጸደቀ መልእክት የለም። |  |
+| Forecast in mm: {days} | ትንበያ በሚ.ሜ፦ {days} |  |
+| The advice comes from: {source} | ምክሩ የተወሰደው ከ፦ {source} |  |
+| Test message for a demo | ለማሳያ የተዘጋጀ የሙከራ መልእክት |  |
+| What do you want to report? | ምን ማሳወቅ ይፈልጋሉ? |  |
+| Rain | ዝናብ |  |
+| Planting | ዘር |  |
+| Pest or disease | ተባይ ወይም በሽታ |  |
+| How much rain fell in the last 24 hours? | ባለፉት 24 ሰዓታት ምን ያህል ዘነበ? |  |
+| None | አልዘነበም |  |
+| A little | ጥቂት |  |
+| Good rain | ጥሩ ዝናብ |  |
+| Heavy, with damage | ከባድ፣ ጉዳት ያደረሰ |  |
+| Which crop? | የትኛው ሰብል? |  |
+| Another crop | ሌላ ሰብል |  |
+| How much of the land is planted? | ምን ያህሉ መሬት ተዘርቷል? |  |
+| Nothing yet | ገና አልተዘራም |  |
+| About a quarter | ሩብ ያህሉ |  |
+| About half | ግማሽ ያህሉ |  |
+| About three quarters | ሦስት አራተኛ ያህሉ |  |
+| All of it | ሁሉም |  |
+| Send a photo of it, or press Skip. | ፎቶ ይላኩ ወይም «ዝለል» ይጫኑ። |  |
+| Where is it? Write the kebele's name or share your location. | የት ነው? የቀበሌውን ስም ይጻፉ ወይም ያሉበትን ቦታ ያጋሩ። |  |
+| Anything to add? Write it, or press Skip. | የሚጨምሩት አለ? ይጻፉ ወይም «ዝለል» ይጫኑ። |  |
+| Skip | ዝለል |  |
+| Thank you. Your report was sent to the woreda office. | እናመሰግናለን። ሪፖርትዎ ለወረዳ ጽሕፈት ቤት ተልኳል። |  |
+| Which language does the farmer want? | አርሶ አደሩ በየትኛው ቋንቋ ይፈልጋሉ? |  |
+| Read this to the farmer. Do they agree? | ይህን ለአርሶ አደሩ ያንብቡ። ይስማማሉ? |  |
+| Yes | አዎ |  |
+| No | አይ |  |
+| All right. Nothing was saved. | እሺ። ምንም አልተመዘገበም። |  |
+| What's the farmer's mobile number? I delete your message once I've read it. | የአርሶ አደሩ ሞባይል ቁጥር ስንት ነው? መልእክትዎን ካነበብኩ በኋላ እሰርዘዋለሁ። |  |
+| This isn't an Ethiopian mobile number. It should look like 0911 234567. | ይህ የኢትዮጵያ ሞባይል ቁጥር አይደለም። 0911 234567 የሚመስል መሆን አለበት። |  |
+| Which kebele? | የትኛው ቀበሌ? |  |
+| What's the farmer's name? You can skip this. | የአርሶ አደሩ ስም ማን ነው? መዝለል ይችላሉ። |  |
+| Is the farmer a woman or a man? You can skip this. | ሴት ናቸው ወይስ ወንድ? መዝለል ይችላሉ። |  |
+| Woman | ሴት |  |
+| Man | ወንድ |  |
+| Is the farmer 15 to 29 years old? You can skip this. | ዕድሜያቸው ከ15 እስከ 29 ነው? መዝለል ይችላሉ። |  |
+| Registered. The farmer gets the next message. | ተመዝግቧል። የሚቀጥለው መልእክት ይደርሳቸዋል። |  |
+| This farmer couldn't be registered. The number may already be on the list. | ይህን አርሶ አደር መመዝገብ አልተቻለም። ቁጥሩ ቀድሞ ተመዝግቦ ሊሆን ይችላል። |  |
+| Stopped. Nothing was saved. | ተቋርጧል። ምንም አልተመዘገበም። |  |
+| That button belongs to an earlier question. | ይህ አዝራር የቀድሞ ጥያቄ ነው። |  |
+| I didn't understand that. | አልገባኝም። |  |
+
 Checked by (name and date): ______________________
 
 ## Afaan Oromo
@@ -243,5 +308,70 @@ The first one as a voice call:
 | Month 11 | Adoolessa |  |
 | Month 12 | Hagayya |  |
 | Month 13 | Qaammee |  |
+
+### Agreement, read to a farmer at registration
+
+In English: We'll send you weather and farming messages by SMS and phone call. We keep only your phone number, name, language and kebele, and whether you're a woman or young if you want to say. We give them to nobody else. The messages are free. You can answer 1 if a message helped you, or 2 if it didn't. You can stop at any time, and have your details deleted, by sending the word to stop or by telling your development agent. Do you agree?
+
+> Ergaa haala qilleensaa fi qonnaa SMS fi bilbilaan isiniif ergina. Kan nuti galmeessinu lakkoofsa bilbilaa, maqaa, afaanii fi ganda keessan qofa, yoo feetan immoo saalaa fi umurii keessan. Nama biraatti hin kenninu. Ergaan kun bilisa. Ergaan yoo isin fayyade 1, yoo isin hin fayyadne immoo 2 jettanii deebisuu dandeessu. Yeroo barbaaddanitti DHAABI jettanii erguudhaan yookaan hojjetaa misoomaa keessanitti himuudhaan dhaabuu fi odeeffannoo keessan haqsiisuu dandeessu. Ni walii galtuu?
+
+### Telegram bot for development agents
+
+| English meaning | Draft | OK, or better wording |
+| --- | --- | --- |
+| This bot is for development agents. Ask your woreda office for a code, then send: /start CODE | Botiin kun kan hojjettoota misoomaati. Waajjira aanaa keessan irraa koodii gaafadhaatii /start KOODII jedhaa ergaa. |  |
+| This code doesn't work. It may be old or already used. Ask your woreda office for a new one. | Koodiin kun hin hojjetu. Yeroon isaa darbee yookaan itti fayyadamamee ta'uu danda'a. Waajjira aanaa keessan irraa koodii haaraa gaafadhaa. |  |
+| Your access was switched off. Ask your woreda office. | Hayyamni keessan addaan citeera. Waajjira aanaa keessan gaafadhaa. |  |
+| Welcome, {name}. You're linked to {woreda} woreda. | Baga nagaan dhuftan {name}. Aanaa {woreda} waliin wal qunnamsiifamtaniittu. |  |
+| Which language should I use? | Afaan kamiin haa fayyadamu? |  |
+| What would you like to do? | Maal gochuu barbaaddu? |  |
+| This week's messages | Ergaawwan torban kanaa |  |
+| Report from the field | Gabaasa dirree |  |
+| Register a farmer | Qonnaan bulaa galmeessi |  |
+| Change language | Afaan jijjiiri |  |
+| There are no approved messages for {woreda} this week. | Torban kana ergaan {woreda}f mirkanaa'e hin jiru. |  |
+| Forecast in mm: {days} | Tilmaama mm: {days} |  |
+| The advice comes from: {source} | Gorsi kun kan fudhatame: {source} |  |
+| Test message for a demo | Ergaa yaalii agarsiisaaf qophaa'e |  |
+| What do you want to report? | Maal gabaasuu barbaaddu? |  |
+| Rain | Rooba |  |
+| Planting | Facaasaa |  |
+| Pest or disease | Ilbiisa yookaan dhukkuba |  |
+| How much rain fell in the last 24 hours? | Sa'aatii 24 darbetti hammam roobe? |  |
+| None | Hin roobne |  |
+| A little | Xiqqoo |  |
+| Good rain | Rooba gaarii |  |
+| Heavy, with damage | Cimaa, miidhaa geessise |  |
+| Which crop? | Midhaan kami? |  |
+| Another crop | Midhaan biraa |  |
+| How much of the land is planted? | Lafa keessaa hammamtu facaafame? |  |
+| Nothing yet | Hin facaafamne |  |
+| About a quarter | Kurmaana |  |
+| About half | Walakkaa |  |
+| About three quarters | Kurmaana sadii |  |
+| All of it | Hunda |  |
+| Send a photo of it, or press Skip. | Suuraa isaa ergaa yookaan 'Irra darbi' tuqaa. |  |
+| Where is it? Write the kebele's name or share your location. | Eessa? Maqaa gandaa barreessaa yookaan bakka jirtan qoodaa. |  |
+| Anything to add? Write it, or press Skip. | Wanti dabaltan jiraa? Barreessaa yookaan 'Irra darbi' tuqaa. |  |
+| Skip | Irra darbi |  |
+| Thank you. Your report was sent to the woreda office. | Galatoomaa. Gabaasni keessan gara waajjira aanaatti ergameera. |  |
+| Which language does the farmer want? | Qonnaan bulaan afaan kam barbaadu? |  |
+| Read this to the farmer. Do they agree? | Kana qonnaan bulaaf dubbisaa. Ni walii galuu? |  |
+| Yes | Eeyyee |  |
+| No | Lakki |  |
+| All right. Nothing was saved. | Tole. Homtuu hin galmoofne. |  |
+| What's the farmer's mobile number? I delete your message once I've read it. | Lakkoofsi bilbila qonnaan bulaa meeqa? Ergaa keessan ergan dubbisee booda nan haqa. |  |
+| This isn't an Ethiopian mobile number. It should look like 0911 234567. | Kun lakkoofsa bilbila mobaayilaa Itoophiyaa miti. Akka 0911 234567 ta'uu qaba. |  |
+| Which kebele? | Ganda kami? |  |
+| What's the farmer's name? You can skip this. | Maqaan qonnaan bulaa eenyu? Irra darbuu dandeessu. |  |
+| Is the farmer a woman or a man? You can skip this. | Dubartiidha moo dhiira? Irra darbuu dandeessu. |  |
+| Woman | Dubartii |  |
+| Man | Dhiira |  |
+| Is the farmer 15 to 29 years old? You can skip this. | Umuriin isaanii 15 hanga 29 ti? Irra darbuu dandeessu. |  |
+| Registered. The farmer gets the next message. | Galmaa'eera. Ergaan itti aanu isaan ga'a. |  |
+| This farmer couldn't be registered. The number may already be on the list. | Qonnaan bulaa kana galmeessuun hin danda'amne. Lakkoofsi duraan galmaa'ee ta'uu danda'a. |  |
+| Stopped. Nothing was saved. | Dhaabbateera. Homtuu hin galmoofne. |  |
+| That button belongs to an earlier question. | Qabduun kun kan gaaffii duraaniiti. |  |
+| I didn't understand that. | Naaf hin galle. |  |
 
 Checked by (name and date): ______________________

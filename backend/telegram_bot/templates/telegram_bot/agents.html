@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Development agents{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>Development agents on Telegram</h1>
+<p>Agents get their woreda's messages on Telegram, send reports from the field and register farmers. Each one links their account with a code that works once.</p>
+<table>
+<thead><tr><th scope="col">Name</th><th scope="col">Woreda</th><th scope="col">Telegram</th><th scope="col"></th></tr></thead>
+<tbody>{% for agent in agents %}<tr><th scope="row">{{ agent.name }}</th><td>{{ agent.woreda }}</td><td>{% if not agent.is_active %}Switched off{% elif agent.telegram_id %}Linked {{ agent.linked_at|date:"j M Y" }}{% elif agent.code %}Code not used yet{% else %}Needs a code{% endif %}</td><td><div class="buttons">{% if agent.is_active %}<form method="post" action="{% url 'new_code' agent.pk %}">{% csrf_token %}<button>New code</button></form>{% endif %}<form method="post" action="{% url 'switch_agent' agent.pk %}">{% csrf_token %}<button>{% if agent.is_active %}Switch off{% else %}Switch on{% endif %}</button></form></div></td></tr>
+{% empty %}<tr><td colspan="4">There are no agents yet. Add the first one below.</td></tr>{% endfor %}</tbody>
+</table>
+<h2>Add an agent</h2>
+<form method="post" class="form">{% csrf_token %}
+{% for field in form %}<div class="box"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="notice error" role="alert">{{ error }}</p>{% endfor %}</div>{% endfor %}
+<button class="main">Add and make a code</button>
+</form>
+</section>
+{% endblock %}

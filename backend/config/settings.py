@@ -120,6 +120,10 @@ AFROMESSAGE_IDENTIFIER = env("AFROMESSAGE_IDENTIFIER", default="")
 PUBLIC_URL = env("PUBLIC_URL", default="")
 SMS_WEBHOOK_SECRET = env("SMS_WEBHOOK_SECRET", default="")
 
+# The Telegram bot for development agents. Both come from @BotFather.
+TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default="")
+TELEGRAM_BOT_USERNAME = env("TELEGRAM_BOT_USERNAME", default="").lstrip("@")
+
 # In demo mode, messages that nobody has checked yet can be "sent" to the log.
 # They can never go out as real SMS.
 DEMO_MODE = env.bool("DEMO_MODE", default=False)
@@ -199,6 +203,10 @@ LOGGING = {
     "filters": {"hide_phones": {"()": "farmers.privacy.PhoneFilter"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "filters": ["hide_phones"]}},
     # Django's own server writes every address it serves, so it needs the filter too.
-    "loggers": {"django.server": {"handlers": ["console"], "level": "INFO", "propagate": False}},
+    "loggers": {
+        "django.server": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        # It writes whole addresses, and Telegram's addresses contain the bot's token.
+        "httpx": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+    },
     "root": {"handlers": ["console"], "level": env("DJANGO_LOG_LEVEL", default="INFO")},
 }

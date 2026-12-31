@@ -32,6 +32,7 @@ def _settings_do_not_come_from_env_file(settings):
     settings.SMS_ALLOWED_NUMBERS = []
     settings.SMS_PRICE_BIRR = None
     settings.SMS_WEBHOOK_SECRET = ""
+    settings.TELEGRAM_BOT_TOKEN = settings.TELEGRAM_BOT_USERNAME = ""
     # Fast instead of safe, because tests make many accounts.
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
     settings.FORECAST_SOURCE = "sample"

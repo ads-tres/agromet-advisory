@@ -14,6 +14,7 @@ from farmers.models import Farmer
 from messaging.gateways import get_gateway
 from messaging.models import OutboundMessage
 from messaging.tasks import send_batch
+from telegram_bot.tasks import tell_agents
 
 from .languages import LANGUAGES
 from .models import Batch, Message, in_short
@@ -103,6 +104,7 @@ def send(batch: Batch, user) -> Plan:
         sms=chosen.sms,
     )
     transaction.on_commit(lambda: send_batch.delay(batch.pk))
+    transaction.on_commit(lambda: tell_agents.delay(batch.pk))
     return chosen
 
 

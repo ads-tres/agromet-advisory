@@ -11,5 +11,6 @@ urlpatterns = [
     path("api/", api.urls),
     path("farmers/", include("farmers.urls")),
     path("", include("messaging.urls")),
+    path("", include("telegram_bot.urls")),
     path("", include("dashboard.urls")),
 ]
