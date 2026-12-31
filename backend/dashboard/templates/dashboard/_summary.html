@@ -1,6 +1,7 @@
 <div class="summary" id="summary-{{ batch.pk }}"{% if changed %} hx-swap-oob="true"{% endif %}>
 {% if batch.is_sent %}
 <p>Sent {{ batch.sent_at|date:"j F, H:i" }} by {{ batch.sent_by.get_full_name|default:batch.sent_by.username }}</p>
+{% if request.officer.can_send %}<a class="button" href="{% url 'send' batch.pk %}">See deliveries</a>{% endif %}
 {% if request.officer.can_send and batch.kind != "official" %}<a class="button" href="{% url 'scripts' batch.pk %}">Radio and call scripts</a>{% endif %}
 {% else %}
 <p>{{ counts.waiting }} waiting, {{ counts.approved }} approved, {{ counts.rejected }} rejected</p>

@@ -181,7 +181,7 @@ def test_the_place_must_fit_the_role(sample_zone, django_user_model):
 # --- Deciding on a message -------------------------------------------------------------
 
 
-def test_a_message_goes_from_draft_to_sent(weekly, officers, settings, caplog):
+def test_a_message_goes_from_draft_to_sent(weekly, officers, settings):
     settings.DEMO_MODE = True
     first, second = weekly.messages.all()[:2]
     workflow.approve(first, officers.zone)
@@ -192,13 +192,9 @@ def test_a_message_goes_from_draft_to_sent(weekly, officers, settings, caplog):
     approve_all(weekly, officers.zone)
     assert weekly.status == Batch.Status.APPROVED
 
-    with caplog.at_level("INFO", logger="agromet.sending"):
-        sending.send(weekly, officers.zone)
+    sending.send(weekly, officers.zone)
     weekly.refresh_from_db()
     assert (weekly.status, weekly.sent_by) == (Batch.Status.SENT, officers.zone)
-    words = first.bodies.get(language="om").text
-    assert any(words in line for line in caplog.messages)
-    assert not any(second.bodies.first().text in line for line in caplog.messages)
 
     for step in (workflow.approve, workflow.reopen):
         with pytest.raises(workflow.NotAllowed, match="already sent"):

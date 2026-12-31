@@ -1,8 +1,8 @@
 """Send an approved batch to the farmers of its woredas."""
 
-import logging
 from collections import Counter
 from dataclasses import dataclass
+from decimal import Decimal
 
 from django.conf import settings
 from django.db import transaction
@@ -11,13 +11,14 @@ from django.utils import timezone
 
 from audit.models import record
 from farmers.models import Farmer
+from messaging.gateways import get_gateway
+from messaging.models import OutboundMessage
+from messaging.tasks import send_batch
 
 from .languages import LANGUAGES
 from .models import Batch, Message, in_short
 from .sms import measure
 from .workflow import NotAllowed
-
-logger = logging.getLogger("agromet.sending")
 
 
 @dataclass
@@ -53,6 +54,12 @@ class Plan:
         return sum(row.sms for row in self.rows)
 
     @property
+    def cost(self) -> Decimal | None:
+        """In birr, or None until the price is known."""
+        price = settings.SMS_PRICE_BIRR
+        return self.sms * price if price is not None else None
+
+    @property
     def language_totals(self) -> list[int]:
         return [sum(row.farmers[language] for row in self.rows) for language in LANGUAGES]
 
@@ -82,19 +89,9 @@ def send(batch: Batch, user) -> Plan:
     if batch.status != Batch.Status.APPROVED:
         raise NotAllowed("Every message must be approved or rejected before sending.")
     chosen = plan(batch)
-    if chosen.blockers and not settings.DEMO_MODE:
+    # Demo mode allows unchecked words only as long as no phone really rings.
+    if chosen.blockers and (get_gateway().is_real or not settings.DEMO_MODE):
         raise NotAllowed(f"These can't go to farmers yet, because {chosen.problem}.")
-
-    for row in chosen.rows:
-        for body in row.message.bodies.all():
-            count = row.farmers[body.language]
-            logger.info(
-                "%s, %s, %s farmers: %s",
-                row.message.woreda,
-                LANGUAGES[body.language],
-                count,
-                body.text,
-            )
     batch.status, batch.sent_at, batch.sent_by = Batch.Status.SENT, timezone.now(), user
     batch.save()
     record(
@@ -105,4 +102,13 @@ def send(batch: Batch, user) -> Plan:
         batch=batch.pk,
         sms=chosen.sms,
     )
+    transaction.on_commit(lambda: send_batch.delay(batch.pk))
     return chosen
+
+
+def progress(batch: Batch) -> list[tuple[str, int]]:
+    """How far the SMS of a sent batch have come, for example [("Delivered", 280)]."""
+    counts = Counter(
+        OutboundMessage.objects.filter(message__batch=batch).values_list("status", flat=True)
+    )
+    return [(label, counts[code]) for code, label in OutboundMessage.Status.choices if counts[code]]

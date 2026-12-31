@@ -5,8 +5,12 @@ from types import SimpleNamespace
 import pytest
 from django.core.management import call_command
 
+from config.celery import app
 from dashboard.models import Officer
 from geo.models import Woreda, Zone
+
+# Background jobs run at once, in the test itself.
+app.conf.task_always_eager = True
 
 
 @pytest.fixture(autouse=True)
@@ -24,6 +28,10 @@ def _settings_do_not_come_from_env_file(settings):
     settings.DEMO_DATE = None
     settings.DEMO_ZONE = "East Shewa"
     settings.DEMO_MODE = False
+    settings.SMS_BACKEND = "log"
+    settings.SMS_ALLOWED_NUMBERS = []
+    settings.SMS_PRICE_BIRR = None
+    settings.SMS_WEBHOOK_SECRET = ""
     # Fast instead of safe, because tests make many accounts.
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
     settings.FORECAST_SOURCE = "sample"
