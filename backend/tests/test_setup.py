@@ -1,6 +1,11 @@
 """Checks that the project foundation works: database, PostGIS, API and Celery."""
 
+import os
+import subprocess
+import sys
+
 import pytest
+from django.conf import settings
 from django.contrib.gis.geos import Point, Polygon
 from django.db import connection
 from django.test import Client
@@ -54,3 +59,33 @@ def test_celery_ping_task_runs(settings):
 def test_admin_login_page_loads():
     response = Client().get("/admin/login/")
     assert response.status_code == 200
+
+
+EXAMPLE = settings.BASE_DIR.parent / ".env.example"
+
+
+@pytest.mark.skipif(not EXAMPLE.exists(), reason="The example isn't inside the Docker container")
+@pytest.mark.parametrize(
+    ("changes", "works"),
+    [
+        ({}, True),
+        ({"DJANGO_DEBUG": "False", "PHONE_KEY": ""}, False),
+        ({"DJANGO_DEBUG": "False", "PHONE_KEY": "a long random text"}, True),
+    ],
+)
+def test_the_example_settings_start_the_app(changes, works):
+    """Copying .env.example to .env must be enough for a first start."""
+    lines = EXAMPLE.read_text().splitlines()
+    pairs = [line.split("=", 1) for line in lines if "=" in line and not line.startswith("#")]
+    values = {name: value.strip('"') for name, value in pairs}
+    kept = {name: os.environ[name] for name in ("PATH", "HOME") if name in os.environ}
+    result = subprocess.run(
+        [sys.executable, "manage.py", "check"],
+        cwd=settings.BASE_DIR,
+        env=kept | values | changes,
+        capture_output=True,
+        text=True,
+    )
+    assert (result.returncode == 0) is works, result.stderr[-500:]
+    if not works:
+        assert "Set PHONE_KEY" in result.stderr
