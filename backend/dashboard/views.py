@@ -22,6 +22,7 @@ from climate.models import ForecastDay
 from climate.summary import summarise
 from config.clock import today
 from geo.svg import Shape, draw
+from messaging.gateways import get_gateway
 
 from .access import officer_page
 from .forms import LoginForm, RejectForm, WarningForm, WordsForm
@@ -245,6 +246,8 @@ def send(request, pk: int):
         "languages": LANGUAGES,
         "waiting": chosen.messages.filter(status=Message.Status.WAITING).count(),
         "rejected": chosen.messages.filter(status=Message.Status.REJECTED).count(),
+        "real": get_gateway().is_real,
+        "progress": sending.progress(chosen) if chosen.is_sent else [],
     }
     return render(request, "dashboard/send.html", context)
 

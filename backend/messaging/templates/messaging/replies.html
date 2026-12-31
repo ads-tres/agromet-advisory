@@ -1,0 +1,22 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Replies{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>Replies from farmers</h1>
+<p>What farmers wrote back, apart from 1 for useful, 2 for not useful and the word to stop. Those are counted by themselves.</p>
+{% if waiting %}
+<table>
+<thead><tr><th scope="col">When</th><th scope="col">Farmer</th><th scope="col">Message</th><th scope="col"></th></tr></thead>
+<tbody>{% for reply in waiting %}<tr><td class="when">{{ reply.received_at|date:"j M, H:i" }}</td><td><a href="{% url 'farmer' reply.farmer_id %}">{{ reply.farmer.masked_phone|capfirst }}</a>, {{ reply.farmer.woreda }}</td><td>{{ reply.text }}</td><td><form method="post" action="{% url 'mark_read' reply.pk %}">{% csrf_token %}<button>Done</button></form></td></tr>{% endfor %}</tbody>
+</table>
+{% else %}<p>There's nothing new to read.</p>{% endif %}
+{% if page.object_list %}
+<h2>Read before</h2>
+<table>
+<thead><tr><th scope="col">When</th><th scope="col">Farmer</th><th scope="col">Message</th><th scope="col">Read by</th></tr></thead>
+<tbody>{% for reply in page %}<tr><td class="when">{{ reply.received_at|date:"j M, H:i" }}</td><td>{{ reply.farmer.masked_phone|capfirst }}, {{ reply.farmer.woreda }}</td><td>{{ reply.text }}</td><td>{{ reply.read_by.get_full_name|default:reply.read_by.username }}</td></tr>{% endfor %}</tbody>
+</table>
+{% include "dashboard/_pages.html" %}
+{% endif %}
+</section>
+{% endblock %}

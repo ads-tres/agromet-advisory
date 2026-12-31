@@ -91,7 +91,7 @@ backend/
   dashboard/     officers' pages and roles
   audit/         the log of who did what
   farmers/       registration and consent
-  messaging/     SMS and voice delivery, replies
+  messaging/     SMS sending, delivery reports, farmers' replies
   telegram_bot/  bot for development agents
   tests/
 data/            scripts that fetch and prepare data (no large files in Git)

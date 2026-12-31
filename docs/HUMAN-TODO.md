@@ -7,7 +7,7 @@ Claude Code: add an item when you find something new. Don't remove items; tick t
 ## For the demo
 
 - [ ] **Confirm the demo zone** (by January 5). The plan uses East Shewa, Oromia. To change it, set `DEMO_ZONE` in `.env`. Everything local depends on it.
-- [ ] **Open an AfroMessage account** (apply by January 5). Ask for an API token, a sender name and the price per SMS in birr. They go in `.env` as `AFROMESSAGE_API_TOKEN`, `AFROMESSAGE_SENDER` and `SMS_PRICE_BIRR`. You need this to show a real SMS arriving in the meeting, and approval may take time.
+- [ ] **Open an AfroMessage account** (apply by January 5). Ask for an API token, a sender name and the price per SMS in birr. They go in `.env` as `AFROMESSAGE_API_TOKEN`, `AFROMESSAGE_SENDER` and `SMS_PRICE_BIRR`. You need this to show a real SMS arriving in the meeting, and approval may take time. Then set `SMS_BACKEND=afromessage`, add your own number to `SMS_ALLOWED_NUMBERS`, and run `python manage.py send_test_sms 09...` with it. Also ask how farmers' replies reach us, since that may need a short code. Our address for them is `/sms/incoming/<SMS_WEBHOOK_SECRET>/`.
 - [ ] **Create a Telegram bot** with @BotFather (by January 10). The token goes in `.env` as `TELEGRAM_BOT_TOKEN`.
 - [ ] **Have the messages checked** (by January 18) by a fluent Amharic speaker and a fluent Afaan Oromo speaker, ideally from the zone. The drafts are in [translations.md](translations.md), with a column for corrections. Claude's drafts will contain mistakes, so they can't go to real people until this is done.
 - [ ] **Get the zone's crop calendar** (by January 18) from the zone or regional agriculture office, with the name of the person who approves it. Until then, planting and harvest dates are only a sample.

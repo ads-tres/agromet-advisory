@@ -87,6 +87,9 @@ Claude Code follows this loop in every session.
 | Maps | Drawn as SVG from simplified boundaries. No map tiles. |
 | Time | Stored in UTC, shown and scheduled in Africa/Addis_Ababa. |
 | Made-up woreda shapes | `load_boundaries --sample` loads rough shapes named after East Shewa's woredas, with codes that start with `SAMPLE`. Loading the real file removes them. |
+| Trying again | A message is claimed before it's sent, so two workers can't send it twice. When the connection breaks halfway, it's marked "not sure" and isn't tried again. A message that's stuck for a day isn't sent at all, because old weather advice can do harm. |
+| AfroMessage's fields | Taken from its public client packages, because its own reference couldn't be read. `send_test_sms` checks them with one real SMS. |
+| How farmers learn about 1 and 2 | It's part of the consent text, because the messages themselves have no room for it. |
 | Phone numbers | Encrypted with `PHONE_KEY`, found again through a keyed hash, and shown to officers only by their last three digits. Log lines and error pages hide anything that looks like a number. |
 | Kebeles | Typed in at registration and remembered, because there's no official list of them yet. |
 | Young people | 15 to 29 years old, as in Ethiopia's youth policy. |
@@ -220,13 +223,13 @@ Branch `step-7-farmers`, app `farmers`.
 
 Branch `step-8-sms`, app `messaging`.
 
-- [ ] Sending interface with two versions: `log` (default) and `afromessage`. Read [AfroMessage's API reference](https://afromessage.com/developers) before writing it. From its [Dart package](https://pub.dev/packages/afromessage_dart): the base address is `https://api.afromessage.com/api`, with `POST /send`, `POST /bulk_send`, a bearer token, and an `acknowledge` field in the reply.
-- [ ] Safety switch: real sending refuses any number that isn't in `SMS_ALLOWED_NUMBERS`, and refuses everything when the list is empty
-- [ ] A record of every message and its status, so that trying again never sends it twice
-- [ ] Background sending with a speed limit and retries. One failure doesn't stop the rest.
-- [ ] Delivery reports and incoming replies, protected by a secret
-- [ ] Replies: 1 means useful, 2 means not useful, and the stop word ends messages. Anything else is kept for an officer to read.
-- [ ] Cost estimate per batch from `SMS_PRICE_BIRR`, left empty until the price is known
+- [x] Sending interface with two versions: `log` (default) and `afromessage`. Read [AfroMessage's API reference](https://afromessage.com/developers) before writing it. From its [Dart package](https://pub.dev/packages/afromessage_dart): the base address is `https://api.afromessage.com/api`, with `POST /send`, `POST /bulk_send`, a bearer token, and an `acknowledge` field in the reply.
+- [x] Safety switch: real sending refuses any number that isn't in `SMS_ALLOWED_NUMBERS`, and refuses everything when the list is empty
+- [x] A record of every message and its status, so that trying again never sends it twice
+- [x] Background sending with a speed limit and retries. One failure doesn't stop the rest.
+- [x] Delivery reports and incoming replies, protected by a secret
+- [x] Replies: 1 means useful, 2 means not useful, and the stop word ends messages. Anything else is kept for an officer to read.
+- [x] Cost estimate per batch from `SMS_PRICE_BIRR`, left empty until the price is known
 
 **Done when** tests show that sending a batch twice gives each farmer one message, and that an unlisted number is refused.
 

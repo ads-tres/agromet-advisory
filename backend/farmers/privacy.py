@@ -2,17 +2,23 @@
 
 import logging
 
+from django.conf import settings
 from django.views.debug import ExceptionReporter
 
 from .phones import mask
 
 
 class PhoneFilter(logging.Filter):
-    """Hides phone numbers in every log line. Set up in LOGGING in config/settings.py."""
+    """Hides phone numbers, and the SMS company's secret, in every log line.
+
+    Set up in LOGGING in config/settings.py.
+    """
 
     def filter(self, record: logging.LogRecord) -> bool:
         message = record.getMessage()
         hidden = mask(message)
+        if secret := settings.SMS_WEBHOOK_SECRET:  # it's part of an address
+            hidden = hidden.replace(secret, "[secret]")
         if hidden != message:
             record.msg, record.args = hidden, ()
         if record.exc_info and not record.exc_text:

@@ -5,6 +5,7 @@ All deployment-specific values come from environment variables (see
 """
 
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 import environ
@@ -80,6 +81,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "dashboard.context.demo",
+                "dashboard.context.unread_replies",
             ],
         },
     },
@@ -103,6 +105,20 @@ USE_TZ = True
 
 # The zone the service covers. Applied with: python manage.py set_demo_zone
 DEMO_ZONE = env("DEMO_ZONE", default="East Shewa")
+
+# "log" writes messages to the log. "afromessage" sends real SMS, but only to
+# the numbers in SMS_ALLOWED_NUMBERS. An empty list sends nothing.
+SMS_BACKEND = env("SMS_BACKEND", default="log")
+SMS_ALLOWED_NUMBERS = env.list("SMS_ALLOWED_NUMBERS", default=[])
+SMS_RATE_LIMIT = env("SMS_RATE_LIMIT", default="5/s")  # for each worker
+SMS_PRICE_BIRR = Decimal(env("SMS_PRICE_BIRR")) if env("SMS_PRICE_BIRR", default="") else None
+AFROMESSAGE_API_TOKEN = env("AFROMESSAGE_API_TOKEN", default="")
+AFROMESSAGE_SENDER = env("AFROMESSAGE_SENDER", default="")
+AFROMESSAGE_IDENTIFIER = env("AFROMESSAGE_IDENTIFIER", default="")
+# Where the SMS company sends delivery reports and replies. Without the secret
+# those addresses don't exist.
+PUBLIC_URL = env("PUBLIC_URL", default="")
+SMS_WEBHOOK_SECRET = env("SMS_WEBHOOK_SECRET", default="")
 
 # In demo mode, messages that nobody has checked yet can be "sent" to the log.
 # They can never go out as real SMS.
@@ -155,6 +171,10 @@ CELERY_BEAT_SCHEDULE = {
     "Look for urgent alerts every morning": {
         "task": "advisories.make_alerts",
         "schedule": crontab(hour=6, minute=10),
+    },
+    "Send messages that got stuck": {
+        "task": "messaging.send_waiting",
+        "schedule": crontab(minute="*/10"),
     },
     "Update rainfall every Sunday": {
         "task": "climate.update_rainfall",

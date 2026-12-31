@@ -9,14 +9,18 @@
 <tbody>{% for row in plan.rows %}<tr><th scope="row">{{ row.message.woreda }}</th><td>{{ row.message.get_product_display }}</td>{% for count in row.counts %}<td class="n">{{ count }}</td>{% endfor %}<td class="n">{{ row.sms }}</td></tr>{% endfor %}</tbody>
 <tfoot><tr><th scope="row" colspan="2">Together</th>{% for count in plan.language_totals %}<td class="n">{{ count }}</td>{% endfor %}<td class="n">{{ plan.sms }}</td></tr></tfoot>
 </table>
+{% if plan.cost is not None %}<p>About {{ plan.cost|floatformat:"0g" }} birr for {{ plan.sms }} SMS.</p>{% endif %}
+{% if progress %}<h2>How far they've come</h2>
+<ul>{% for label, count in progress %}<li>{{ label }}: {{ count }}</li>{% endfor %}</ul>{% endif %}
 {% if rejected %}<p>{{ rejected }} rejected message{{ rejected|pluralize }} won't be sent.</p>{% endif %}
 {% if not batch.is_sent %}
 {% if waiting %}<p class="hold">{{ waiting }} message{{ waiting|pluralize:" is,s are" }} still waiting for a decision. <a href="{% url 'batch' batch.pk %}">Go back to them</a></p>
 {% else %}
-{% if plan.problem and not demo_mode %}<p class="hold">These can't go to farmers yet, because {{ plan.problem }}.</p>
+{% if plan.problem and real or plan.problem and not demo_mode %}<p class="hold">These can't go to farmers yet, because {{ plan.problem }}.</p>
 {% else %}
 {% if plan.problem %}<p class="hold">Only for this demo, because {{ plan.problem }}. They're written to the system's log instead of being sent.</p>{% endif %}
 <form method="post" class="confirm">{% csrf_token %}
+{% if real %}<p class="hold">Real SMS are switched on. Only numbers on the allowed list get one.</p>{% endif %}
 <label class="sure"><input type="checkbox" name="sure" value="yes" required> I've checked the messages and the numbers. Sending can't be undone.</label>
 <p class="buttons"><button class="main">Send to {{ plan.farmers }} farmers</button> <a class="button" href="{% url 'batch' batch.pk %}">Not yet</a></p>
 </form>
