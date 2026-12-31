@@ -4,9 +4,11 @@ All deployment-specific values come from environment variables (see
 .env.example at the repository root). Nothing secret is stored here.
 """
 
+from datetime import date
 from pathlib import Path
 
 import environ
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -93,6 +95,12 @@ USE_TZ = True
 # The zone the service covers. Applied with: python manage.py set_demo_zone
 DEMO_ZONE = env("DEMO_ZONE", default="East Shewa")
 
+# "open-meteo" (demo only), "emi" (once there's a data agreement) or "sample".
+FORECAST_SOURCE = env("FORECAST_SOURCE", default="open-meteo")
+
+# Pretend it's this day (YYYY-MM-DD), to show the rainy season in a demo.
+DEMO_DATE = date.fromisoformat(env("DEMO_DATE")) if env("DEMO_DATE", default="") else None
+
 # Downloaded data. Never committed; see data/README.md.
 DATA_DIR = Path(env("DATA_DIR", default=str(BASE_DIR.parent / "data")))
 
@@ -115,6 +123,17 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ALWAYS_EAGER = env("CELERY_TASK_ALWAYS_EAGER")
 CELERY_TASK_EAGER_PROPAGATES = True
 CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
+# Times in Ethiopia. Copied into the database when beat starts; seen in the admin.
+CELERY_BEAT_SCHEDULE = {
+    "Fetch the forecast every morning": {
+        "task": "climate.fetch_forecast",
+        "schedule": crontab(hour=5, minute=30),
+    },
+    "Update rainfall every Sunday": {
+        "task": "climate.update_rainfall",
+        "schedule": crontab(hour=4, minute=10, day_of_week="sunday"),
+    },
+}
 
 # Production security settings, active whenever DEBUG is off.
 if not DEBUG:

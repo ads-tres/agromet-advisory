@@ -71,7 +71,7 @@ Claude Code follows this loop in every session.
 | Woreda boundaries | OCHA's [COD-AB for Ethiopia](https://data.humdata.org/dataset/cod-ab-eth): 1,082 woredas with official codes, from the statistics agency and regional finance bureaus, reviewed December 2024. The [FEWS NET file](https://fews.net/ethiopia-admin-3-january-2020) from January 2020 is the fallback. |
 | Rainfall history | [CHIRPS v3](https://chc.ucsb.edu/node/497), licensed CC BY 4.0. Don't use v2: [its production ends after December 2026](https://chc.ucsb.edu/node/245). |
 | Forecast | Open-Meteo for the demo, behind an interface that EMI's feed can replace. |
-| Rain compared with normal | EMI's own classes: under 50% much below normal, 50 to 75% below, 75 to 125% normal, over 125% above ([EMI bulletin, June 2024](https://www.ethiomet.gov.et/documents/158/11-20__june_2024.pdf)). |
+| Rain compared with normal | EMI's own classes: under 50% much below normal, 50 to 75% below, 75 to 125% normal, over 125% above ([EMI bulletin, June 2024](https://www.ethiomet.gov.et/documents/158/11-20__june_2024.pdf)). When less than 10 mm is usual, the pages say "dry season" instead, because a percentage of almost nothing means nothing. |
 | Heavy rain | More than 30 mm in 24 hours, the level EMI's bulletins call heavy ([EMI bulletin, September 2024](https://www.ethiomet.gov.et/documents/227/TEN_DAY_AGROMETEOROLOGICAL_BULLETIN_11_20_SEPTEMBER__2024.pdf)). |
 | Rainy day | 1 mm or more. |
 | Start of the rains | 20 mm within 5 days, with at least 3 rainy days, and no dry spell longer than 7 days in the 21 days after. This is a published definition for East Africa ([study](https://link.springer.com/content/pdf/10.1007/s00704-023-04433-0.pdf)); EMI should confirm it before the pilot. |
@@ -87,6 +87,9 @@ Claude Code follows this loop in every session.
 | Maps | Drawn as SVG from simplified boundaries. No map tiles. |
 | Time | Stored in UTC, shown and scheduled in Africa/Addis_Ababa. |
 | Made-up woreda shapes | `load_boundaries --sample` loads rough shapes named after East Shewa's woredas, with codes that start with `SAMPLE`. Loading the real file removes them. |
+| Reading rainfall maps | Django's own map support reads the files, so xarray, rioxarray and geopandas aren't installed. That keeps the download small on slow connections. |
+| Made-up weather | `load_sample_weather` gives each woreda one of five stories, so a demo shows every kind of message. It's marked Sample and never mixes with real data. |
+| Date shown in a demo | `DEMO_DATE` makes the app act as if it's that day, because January is dry and the messages that matter are in June. |
 | First start with Docker | The `web` service prepares the database by itself. |
 
 ## Steps
@@ -115,15 +118,15 @@ Branch `step-2-woredas`, app `geo`.
 
 Branch `step-3-weather`, app `climate`.
 
-- [ ] Models: daily rain, normal rain for each ten-day period (1991 to 2020 average, 20th and 80th percentile), and daily forecast. Keep every forecast by the date it was issued, so accuracy can be measured.
-- [ ] CHIRPS v3 reader: reads only the demo zone's area from the files under `https://data.chc.ucsb.edu/products/CHIRPS/v3.0/`, saves what it has read in `data/raw/`, and resumes after a dropped connection. List the folders first, because the product page doesn't give the file names.
-- [ ] Average per woreda, weighted by how much of each grid cell lies inside it
-- [ ] `manage.py load_rainfall_normals` (ten-day files) and `manage.py load_rainfall --days 400` (daily files)
-- [ ] Forecast interface with three sources: Open-Meteo, EMI (a placeholder that says it isn't connected) and saved sample data
-- [ ] Open-Meteo: one request for all demo woredas, 16 days, with rain, chance of rain, and minimum and maximum temperature. Show its credit wherever the forecast appears.
-- [ ] Schedule: forecast every day at 05:30, rainfall every week. Running twice updates instead of duplicating. Failures show in the admin.
-- [ ] Forecast check: compares past forecasts with measured rain and gives a hit rate per woreda, for the pitch
-- [ ] `manage.py weather_summary`: for each woreda, the last 30 days of rain, EMI's class against normal, and the next 7 days
+- [x] Models: daily rain, normal rain for each ten-day period (1991 to 2020 average, 20th and 80th percentile), and daily forecast. Keep every forecast by the date it was issued, so accuracy can be measured.
+- [x] CHIRPS v3 reader: reads only the demo zone's area from the files under `https://data.chc.ucsb.edu/products/CHIRPS/v3.0/`, saves what it has read in `data/raw/`, and resumes after a dropped connection. List the folders first, because the product page doesn't give the file names.
+- [x] Average per woreda, weighted by how much of each grid cell lies inside it
+- [x] `manage.py load_rainfall_normals` (ten-day files) and `manage.py load_rainfall --days 400` (daily files)
+- [x] Forecast interface with three sources: Open-Meteo, EMI (a placeholder that says it isn't connected) and saved sample data
+- [x] Open-Meteo: one request for all demo woredas, 16 days, with rain, chance of rain, and minimum and maximum temperature. Show its credit wherever the forecast appears.
+- [x] Schedule: forecast every day at 05:30, rainfall every week. Running twice updates instead of duplicating. Failures show in the admin.
+- [x] Forecast check: compares past forecasts with measured rain and gives a hit rate per woreda, for the pitch
+- [x] `manage.py weather_summary`: for each woreda, the last 30 days of rain, EMI's class against normal, and the next 7 days
 
 **Done when** `weather_summary` prints sensible numbers for every demo woreda, and the averaging is tested on a tiny grid worked out by hand.
 **If the data sites are blocked,** use sample data and add the domains to HUMAN-TODO.

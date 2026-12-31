@@ -17,6 +17,8 @@ Claude Code: add an item when you find something new. Don't remove items; tick t
 
 - [ ] **Load the real woreda boundaries** on a computer with normal internet. The cloud workspace that built step 2 couldn't reach the sites, so the app uses made-up shapes, marked as a sample. Run `python data/fetch_boundaries.py`, then the `load_boundaries` command it prints, then `python manage.py set_demo_zone`. Check that about ten rural woredas are listed.
 
+- [ ] **Load the real weather**, on the same computer, after the boundaries: `python manage.py load_rainfall_normals`, `python manage.py load_rainfall`, `python manage.py fetch_forecast`, then `python manage.py weather_summary`. The first one reads 1,080 small pieces of map and can be stopped and started. If CHIRPS or Open-Meteo has changed something, the error says what couldn't be found.
+
 ## Before any real farmer is registered
 
 - [ ] A server in Ethiopia

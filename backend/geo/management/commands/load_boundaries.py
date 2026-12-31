@@ -30,7 +30,7 @@ class Command(BaseCommand):
         except ProtectedError as error:
             raise CommandError(
                 "The made-up sample woredas are still in use, so the real ones can't replace "
-                "them. Delete the demo farmers and weather first, or start from an empty database."
+                "them. Delete the demo farmers first, or start from an empty database."
             ) from error
         self.stdout.write(
             self.style.SUCCESS(

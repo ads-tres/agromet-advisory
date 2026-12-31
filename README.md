@@ -23,9 +23,11 @@ The first start prepares the database. Then, in a second terminal:
 docker compose exec web python manage.py createsuperuser
 docker compose exec web python manage.py load_boundaries --sample
 docker compose exec web python manage.py set_demo_zone
+docker compose exec web python manage.py load_sample_weather
+docker compose exec web python manage.py weather_summary
 ```
 
-The sample shapes are made up. To load the real woreda boundaries, run `docker compose exec web python /data/fetch_boundaries.py` and then the command it prints.
+The sample shapes and weather are made up. The commands for the real data are under "Real data" below.
 
 - Admin: http://localhost:8000/admin/
 - API docs: http://localhost:8000/api/docs
@@ -43,6 +45,21 @@ celery -A config worker -l info   # in a second terminal
 ```
 
 On another system, install Python 3.12+, PostgreSQL 16 with PostGIS 3, GDAL and Redis yourself, and use `localhost` in `.env` in place of `db` and `redis`.
+
+## Real data
+
+These need normal internet. Run each with `docker compose exec web` in front. All of them can be stopped and run again.
+
+```bash
+python /data/fetch_boundaries.py         # then run the load_boundaries command it prints
+python manage.py set_demo_zone
+python manage.py load_rainfall_normals   # usual rain, 1991 to 2020
+python manage.py load_rainfall           # daily rain, last 400 days
+python manage.py fetch_forecast          # Open-Meteo, for the demo only
+python manage.py forecast_check          # how often past forecasts were right
+```
+
+The forecast is then fetched every morning at 05:30, and rainfall every Sunday.
 
 ## Checks
 

@@ -14,7 +14,7 @@ A working demo for one zone (East Shewa, Oromia, unless `DEMO_ZONE` says otherwi
 - PostgreSQL with PostGIS
 - Celery with Redis for scheduled data pulls and weekly sends
 - Django templates with HTMX for the officer dashboard (must work on slow connections)
-- xarray, rioxarray, geopandas for rainfall and forecast processing
+- GeoDjango's own GDAL support for rainfall maps (no xarray or geopandas unless a step really needs them), httpx for web requests
 - python-telegram-bot for the DA bot
 - SMS through AfroMessage (local gateway); voice calls added in the pilot
 - Docker Compose for local development and deployment
