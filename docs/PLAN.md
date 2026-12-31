@@ -86,6 +86,8 @@ Claude Code follows this loop in every session.
 | Dashboard pages | Rendered by Django with HTMX. All files served from the project, nothing from outside sites. Under 100 KB a page. |
 | Maps | Drawn as SVG from simplified boundaries. No map tiles. |
 | Time | Stored in UTC, shown and scheduled in Africa/Addis_Ababa. |
+| Made-up woreda shapes | `load_boundaries --sample` loads rough shapes named after East Shewa's woredas, with codes that start with `SAMPLE`. Loading the real file removes them. |
+| First start with Docker | The `web` service prepares the database by itself. |
 
 ## Steps
 
@@ -97,7 +99,7 @@ Claude Code follows this loop in every session.
 
 Branch `step-2-woredas`, app `geo`.
 
-- [ ] Confirm `docker compose up --build` starts all five services and `/api/health` answers. This hasn't been tested yet; fix it if it fails.
+- [x] Confirm `docker compose up --build` starts all five services and `/api/health` answers. A GitHub job now does this on every pull request.
 - [x] Models for region, zone, woreda and kebele: names in English, Amharic and Afaan Oromo, official code, boundary, a point inside the boundary, whether it's a town, and the data source
 - [x] `data/fetch_boundaries.py`: downloads the woreda boundaries, tries the fallback if the first source fails, and records source, date and licence in `data/README.md`
 - [x] `manage.py load_boundaries --file <path>`: reads GeoJSON or a zipped shapefile, repairs broken shapes, and can run twice without creating duplicates
