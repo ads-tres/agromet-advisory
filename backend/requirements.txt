@@ -5,4 +5,5 @@ django-celery-beat>=2.9,<3
 celery[redis]>=5.7,<6
 psycopg[binary]>=3.3,<4
 gunicorn>=27,<28
+httpx>=0.28,<1
 whitenoise>=6.12,<7
