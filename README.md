@@ -26,6 +26,7 @@ docker compose exec web python manage.py set_demo_zone
 docker compose exec web python manage.py load_sample_weather
 docker compose exec web python manage.py load_sample_calendar
 docker compose exec web python manage.py load_message_texts
+docker compose exec web python manage.py seed_demo_farmers
 docker compose exec web python manage.py fetch_forecast --source sample
 docker compose exec web python manage.py make_messages
 ```
@@ -111,3 +112,7 @@ docs/            build plan, open tasks for people, architecture, pitch material
 ## Data protection
 
 Farmer data falls under Ethiopia's Personal Data Protection Proclamation No. 1321/2024. Production must be hosted in Ethiopia, collect only what messages need, and record consent.
+
+- Phone numbers are encrypted with `PHONE_KEY`. Officers see only the last three digits, and logs and error pages hide them.
+- A farmer can't be saved without consent, and each consent keeps the exact words, the time and who wrote it down.
+- An officer can stop the messages, download everything about a farmer, or delete it. Deleting leaves only a count.

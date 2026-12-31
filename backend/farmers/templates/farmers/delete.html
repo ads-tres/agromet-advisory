@@ -1,0 +1,9 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Delete a farmer{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>Delete everything about the farmer whose number {{ farmer.masked_phone }}?</h1>
+<p>The number, name, kebele and agreements are removed for good. Only the count of deleted farmers in {{ farmer.woreda }} goes up by one.</p>
+<form method="post" class="buttons">{% csrf_token %}<button class="danger">Delete everything</button> <a class="button" href="{% url 'farmer' farmer.pk %}">Keep the farmer</a></form>
+</section>
+{% endblock %}

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import environ
 from celery.schedules import crontab
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -26,6 +27,11 @@ environ.Env.read_env(BASE_DIR.parent / ".env", overwrite=False)
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 DEBUG = env("DJANGO_DEBUG")
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
+
+# Encrypts farmers' phone numbers. Whoever loses it loses the numbers, so keep a copy.
+PHONE_KEY = env("PHONE_KEY", default="") or (SECRET_KEY if DEBUG else "")
+if not PHONE_KEY:
+    raise ImproperlyConfigured("Set PHONE_KEY: a long random text that never changes.")
 CSRF_TRUSTED_ORIGINS = env("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 INSTALLED_APPS = [
@@ -165,9 +171,14 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = env.int("DJANGO_SECURE_HSTS_SECONDS", default=0)
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
+# Phone numbers never reach a log line or an error page; see farmers/privacy.py.
+DEFAULT_EXCEPTION_REPORTER = "farmers.privacy.PhoneSafeReporter"
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "filters": {"hide_phones": {"()": "farmers.privacy.PhoneFilter"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "filters": ["hide_phones"]}},
+    # Django's own server writes every address it serves, so it needs the filter too.
+    "loggers": {"django.server": {"handlers": ["console"], "level": "INFO", "propagate": False}},
     "root": {"handlers": ["console"], "level": env("DJANGO_LOG_LEVEL", default="INFO")},
 }

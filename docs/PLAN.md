@@ -87,6 +87,11 @@ Claude Code follows this loop in every session.
 | Maps | Drawn as SVG from simplified boundaries. No map tiles. |
 | Time | Stored in UTC, shown and scheduled in Africa/Addis_Ababa. |
 | Made-up woreda shapes | `load_boundaries --sample` loads rough shapes named after East Shewa's woredas, with codes that start with `SAMPLE`. Loading the real file removes them. |
+| Phone numbers | Encrypted with `PHONE_KEY`, found again through a keyed hash, and shown to officers only by their last three digits. Log lines and error pages hide anything that looks like a number. |
+| Kebeles | Typed in at registration and remembered, because there's no official list of them yet. |
+| Young people | 15 to 29 years old, as in Ethiopia's youth policy. |
+| Farmers who stop | They get nothing more at once. Their data stays until someone deletes it, so that they aren't added again by mistake. |
+| Made-up farmers | Their numbers start with a 0 after +251, which no real mobile number does, so nobody can get a message by accident. |
 | Who does what | Woreda officers check and approve their own woreda. Zone officers check the whole zone and send. Administrators can do everything. |
 | Urgent alerts | They need approval too, on their own sheet above the week's messages. |
 | Changing the words | An officer's edit undoes the approval, and doesn't replace the check by a speaker of the language. |
@@ -201,13 +206,13 @@ Branch `step-6-dashboard`.
 
 Branch `step-7-farmers`, app `farmers`.
 
-- [ ] Farmer, household (up to two phone numbers, so women get their own) and consent: what was agreed, which wording, who recorded it, when, and when it was withdrawn
-- [ ] Phone numbers encrypted, with a keyed hash for looking them up. Accept 09, 07 and +251 forms and store one form. Catch duplicates.
-- [ ] Registration form with the consent text in the farmer's language. It can't be saved without consent.
-- [ ] CSV import that reports problems row by row
-- [ ] Stop word in each language, which ends messages at once
-- [ ] Export or delete one farmer's data. Deleting keeps only anonymous counts.
-- [ ] `manage.py seed_demo_farmers`: 300 made-up farmers, marked as demo, who never receive real messages
+- [x] Farmer, household (up to two phone numbers, so women get their own) and consent: what was agreed, which wording, who recorded it, when, and when it was withdrawn
+- [x] Phone numbers encrypted, with a keyed hash for looking them up. Accept 09, 07 and +251 forms and store one form. Catch duplicates.
+- [x] Registration form with the consent text in the farmer's language. It can't be saved without consent.
+- [x] CSV import that reports problems row by row
+- [x] Stop word in each language, which ends messages at once
+- [x] Export or delete one farmer's data. Deleting keeps only anonymous counts.
+- [x] `manage.py seed_demo_farmers`: 300 made-up farmers, marked as demo, who never receive real messages
 
 **Done when** a test proves that full phone numbers never appear in the database, logs or error pages.
 

@@ -40,6 +40,8 @@ button:hover,.button:hover{background:var(--ground)}
 button.main,.button.main{background:var(--field);border-color:var(--field);color:#fff;font-weight:bold}
 button.main:hover,.button.main:hover{background:#1f5029}
 button.link{border:0;background:none;padding:0;text-decoration:underline;color:#1d4f2a}
+.danger{color:var(--clay);border-color:var(--clay)}
+.buttons{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 form.htmx-request{opacity:.5}
 
 .messages{list-style:none;margin:0;padding:0}
@@ -66,12 +68,15 @@ details summary{cursor:pointer;font-size:12px}
 .wide .strip{max-width:300px;margin-bottom:14px}
 
 label,legend{display:block;font-weight:bold;margin-bottom:4px}
-input:not([type=checkbox]),select,textarea{font:inherit;font-size:16px;width:100%;padding:8px;border:1px solid #555;border-radius:2px;background:#fff}
+input:not([type=checkbox],[type=radio]),select,textarea{font:inherit;font-size:16px;width:100%;padding:8px;border:1px solid #555;border-radius:2px;background:#fff}
 textarea{line-height:1.5}
 .box{margin:0 0 16px;max-width:620px}
 fieldset{border:0;margin:0;padding:0}
 .choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px}
-.choices label,.sure{font-weight:normal;margin:0}
+.choices label,.sure,.choice{font-weight:normal;margin:0}
+.choice{display:inline-block;margin-right:24px}
+/* Show only the consent text in the language that was picked. */
+form:has([name=language][value=am]:checked) .consent-om,form:has([name=language][value=om]:checked) .consent-am{display:none}
 .half{max-width:200px;display:inline-block;margin-right:20px}
 .over{color:var(--clay);font-weight:bold}
 .sure{margin:16px 0}

@@ -6,9 +6,11 @@ from dataclasses import dataclass
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Count
 from django.utils import timezone
 
 from audit.models import record
+from farmers.models import Farmer
 
 from .languages import LANGUAGES
 from .models import Batch, Message, in_short
@@ -56,8 +58,9 @@ class Plan:
 
 
 def farmers_by_language(woreda) -> Counter:
-    """How many farmers would get a message. Registration comes in step 7."""
-    return Counter()
+    """How many farmers would get a message: those who agreed and haven't stopped."""
+    farmers = Farmer.objects.reachable().in_woredas([woreda])
+    return Counter(dict(farmers.values_list("language").annotate(count=Count("pk")).order_by()))
 
 
 def plan(batch: Batch) -> Plan:
