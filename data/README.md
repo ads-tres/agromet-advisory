@@ -13,5 +13,5 @@ Rainfall is read by `manage.py load_rainfall` and `load_rainfall_normals`. They 
 <!-- boundaries:start -->
 - **Woreda boundaries:** not downloaded yet. The app uses made-up shapes until then.
 <!-- boundaries:end -->
-- **Rainfall:** [CHIRPS v3](https://chc.ucsb.edu/data/chirps3), Climate Hazards Center, UC Santa Barbara. Licence: CC BY 4.0. Cite doi:10.15780/G2JQ0P.
+- **Rainfall:** [CHIRPS v3](https://chc.ucsb.edu/node/497), Climate Hazards Center, UC Santa Barbara. Licence: CC BY 4.0. Cite doi:10.15780/G2JQ0P.
 - **Forecast for the demo:** [Open-Meteo](https://open-meteo.com/). Licence: CC BY 4.0, free for non-commercial use.
