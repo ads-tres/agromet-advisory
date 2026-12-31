@@ -87,6 +87,10 @@ Claude Code follows this loop in every session.
 | Maps | Drawn as SVG from simplified boundaries. No map tiles. |
 | Time | Stored in UTC, shown and scheduled in Africa/Addis_Ababa. |
 | Made-up woreda shapes | `load_boundaries --sample` loads rough shapes named after East Shewa's woredas, with codes that start with `SAMPLE`. Loading the real file removes them. |
+| Pest reports | The bot thanks the agent and says nothing else. The officers' page says that only a plant protection expert can name it, and lets them write down who it was passed to. |
+| Farmers' numbers on Telegram | The bot deletes the agent's message with the number as soon as it has read it, and keeps it encrypted during the conversation. |
+| Agents' codes | They work once, for a week, and are shown once. |
+| Starting the bot | Only with `docker compose --profile telegram up`, because it needs a token. |
 | Trying again | A message is claimed before it's sent, so two workers can't send it twice. When the connection breaks halfway, it's marked "not sure" and isn't tried again. A message that's stuck for a day isn't sent at all, because old weather advice can do harm. |
 | AfroMessage's fields | Taken from its public client packages, because its own reference couldn't be read. `send_test_sms` checks them with one real SMS. |
 | How farmers learn about 1 and 2 | It's part of the consent text, because the messages themselves have no room for it. |
@@ -237,14 +241,14 @@ Branch `step-8-sms`, app `messaging`.
 
 Branch `step-9-telegram`, app `telegram_bot`.
 
-- [ ] Its own `bot` service in Docker Compose. Without a token it stops with a clear message.
-- [ ] Linking: an officer creates a one-time code and the agent sends `/start CODE`. Anyone else is politely refused.
-- [ ] Approved messages for the agent's woreda, with talking points and an optional recorded voice note
-- [ ] `/report` with buttons: rain, planting progress, or a pest sighting with crop, photo, place and note
-- [ ] Pest reports get one answer: it has been sent to the woreda office. The bot never names a pest or a treatment.
-- [ ] Register a farmer, with consent
-- [ ] Field reports page on the dashboard, marked New, Checked or Passed on, with CSV export
-- [ ] Amharic, Afaan Oromo or English
+- [x] Its own `bot` service in Docker Compose. Without a token it stops with a clear message.
+- [x] Linking: an officer creates a one-time code and the agent sends `/start CODE`. Anyone else is politely refused.
+- [x] Approved messages for the agent's woreda, with talking points and an optional recorded voice note
+- [x] `/report` with buttons: rain, planting progress, or a pest sighting with crop, photo, place and note
+- [x] Pest reports get one answer: it has been sent to the woreda office. The bot never names a pest or a treatment.
+- [x] Register a farmer, with consent
+- [x] Field reports page on the dashboard, marked New, Checked or Passed on, with CSV export
+- [x] Amharic, Afaan Oromo or English
 
 **Done when** every conversation is tested with made-up Telegram updates, with no token needed.
 

@@ -66,5 +66,15 @@ services:
       web:
         condition: service_healthy
 
+  # The Telegram bot for development agents. It needs a token, so it only
+  # starts with: docker compose --profile telegram up
+  bot:
+    <<: *backend
+    command: python manage.py run_bot
+    profiles: ["telegram"]
+    depends_on:
+      web:
+        condition: service_healthy
+
 volumes:
   pgdata:

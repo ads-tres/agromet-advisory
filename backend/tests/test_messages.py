@@ -46,6 +46,7 @@ def advisory(action="heavy_rain", start=0, end=4, sure=Confidence.LIKELY, today=
 @pytest.fixture
 def texts(sample_zone):
     call_command("load_message_texts", stdout=StringIO())
+    call_command("load_consent_texts", stdout=StringIO())
 
 
 # --- Dates -----------------------------------------------------------------------------

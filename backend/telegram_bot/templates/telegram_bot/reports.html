@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Field reports{% endblock %}
+{% block main %}
+<section class="sheet">
+<div class="head"><div><h1>Field reports</h1><p>{{ new }} new, from development agents on Telegram</p></div>
+<div class="summary"><a class="button" href="{% url 'agents' %}">Development agents</a> <a class="button" href="{% url 'export_reports' %}">Download as a spreadsheet</a></div></div>
+<p class="filter">Show <a href="?"{% if not chosen %} aria-current="true"{% endif %}>all</a>{% for value, label in kinds %} <a href="?kind={{ value }}"{% if chosen == value %} aria-current="true"{% endif %}>{{ label|lower }}</a>{% endfor %}</p>
+<table>
+<thead><tr><th scope="col">When</th><th scope="col">Where</th><th scope="col">What</th><th scope="col">Agent</th><th scope="col">State</th></tr></thead>
+<tbody>{% for report in page %}<tr{% if report.status == "new" %} class="new"{% endif %}><td class="when"><a href="{% url 'report' report.pk %}">{{ report.created_at|date:"j M, H:i" }}</a></td><td>{{ report.woreda }}{% if report.place %}, {{ report.place }}{% endif %}</td><td>{{ report.what }}{% if report.photo %}, with a photo{% endif %}</td><td>{{ report.agent }}</td><td>{{ report.get_status_display }}{% if report.passed_to %} to {{ report.passed_to }}{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5">Nothing yet. Reports appear here when agents send them from Telegram.</td></tr>{% endfor %}</tbody>
+</table>
+{% if page.has_other_pages %}<p class="pages">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&amp;kind={{ chosen }}">Newer</a>{% endif %} Page {{ page.number }} of {{ page.paginator.num_pages }} {% if page.has_next %}<a href="?page={{ page.next_page_number }}&amp;kind={{ chosen }}">Older</a>{% endif %}</p>{% endif %}
+</section>
+{% endblock %}

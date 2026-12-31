@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Code for {{ agent.name }}{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>Code for {{ agent.name }}</h1>
+<p class="code">{{ code }}</p>
+<p>It works once, within {{ days }} days. Write it down or send it now, because it isn't shown again.</p>
+{% if link %}<p>Send this link to {{ agent.name }}. It opens the bot and links the account: <a href="{{ link }}">{{ link }}</a></p>
+{% else %}<p>{{ agent.name }} opens the bot on Telegram and sends <strong>/start {{ code }}</strong></p>{% endif %}
+<p class="buttons"><a class="button" href="{% url 'agents' %}">Back to the agents</a></p>
+</section>
+{% endblock %}

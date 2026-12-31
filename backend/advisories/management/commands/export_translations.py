@@ -8,7 +8,9 @@ from advisories.engine import Advisory, Confidence, Product
 from advisories.languages import LANGUAGES, MONTHS, WEEKDAYS
 from advisories.messages import SMS, VOICE, render
 from advisories.models import Crop, MessageText, Season
+from farmers.models import ConsentText
 from geo.models import Woreda
+from telegram_bot.texts import all_texts
 
 INTRO = """# Messages to check
 
@@ -24,6 +26,14 @@ Drafts in Amharic and Afaan Oromo, for a fluent speaker to check. No message goe
 
 The corrections then go into the admin, under Advisories, Message texts. This page is made by `python manage.py export_translations --output ../docs/translations.md`.
 """  # noqa: E501
+
+AGREEMENT = (
+    "We'll send you weather and farming messages by SMS and phone call. We keep only your phone "
+    "number, name, language and kebele, and whether you're a woman or young if you want to say. "
+    "We give them to nobody else. The messages are free. You can answer 1 if a message helped "
+    "you, or 2 if it didn't. You can stop at any time, and have your details deleted, by sending "
+    "the word to stop or by telling your development agent. Do you agree?"
+)
 
 MONDAY, FRIDAY = date(2026, 6, 22), date(2026, 6, 26)
 RAINY = {"season": "Kiremt", "rainy_dates": ["2026-06-23", "2026-06-24", "2026-06-26"]}
@@ -68,6 +78,10 @@ class Command(BaseCommand):
         names += [(day, word, "") for day, word in zip(day_name, WEEKDAYS[language], strict=True)]
         names += [(f"Month {n}", word, "") for n, word in enumerate(MONTHS[language], 1)]
         parts += ["### Names\n", _table(("English", "Draft", "OK, or better wording"), names)]
+        parts += ["### Agreement, read to a farmer at registration\n", _agreement(language)]
+        rows = [(row["en"], row[language], "") for row in all_texts().values()]
+        parts += ["### Telegram bot for development agents\n"]
+        parts += [_table(("English meaning", "Draft", "OK, or better wording"), rows)]
         parts.append("Checked by (name and date): ______________________\n")
         return "\n".join(parts)
 
@@ -86,6 +100,13 @@ class Command(BaseCommand):
         ]
         spoken = render(advisories[0], woreda, language, VOICE, MONDAY, True).text
         return "\n".join(lines) + f"\n\nThe first one as a voice call:\n\n> {spoken}\n"
+
+
+def _agreement(language: str) -> str:
+    text = ConsentText.objects.filter(language=language).first()
+    if text is None:
+        raise CommandError("There is no consent text yet. Run load_consent_texts first.")
+    return f"In English: {AGREEMENT}\n\n> {text.text}\n"
 
 
 def _table(heading: tuple[str, ...], rows: list[tuple[str, ...]]) -> str:

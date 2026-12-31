@@ -1,0 +1,19 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Field report{% endblock %}
+{% block main %}
+<section class="sheet">
+<h1>{{ report.what }}</h1>
+<p>{{ report.woreda }}{% if report.place %}, {{ report.place }}{% endif %}, {{ report.created_at|date:"j F Y, H:i" }}, from {{ report.agent }}</p>
+{% if report.point %}<p>Shared location: {{ report.point.y|floatformat:"5u" }}, {{ report.point.x|floatformat:"5u" }}</p>{% endif %}
+{% if report.note %}<p>{{ report.note }}</p>{% endif %}
+{% if report.photo %}<p><img class="photo" src="{% url 'report_photo' report.pk %}" alt="Photo sent with the report"></p>{% endif %}
+{% if report.kind == "pest" %}<p class="hold">Only a plant protection expert can say what this is. Pass it on before anyone gives advice.</p>{% endif %}
+{% if report.status != "new" %}<p>{{ report.get_status_display }}{% if report.passed_to %} to {{ report.passed_to }}{% endif %} by {{ report.handled_by.get_full_name|default:report.handled_by.username }}, {{ report.handled_at|date:"j F, H:i" }}</p>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="step" value="checked"><button{% if report.kind != "pest" %} class="main"{% endif %}>Mark as checked</button></form>
+<h2>Pass it on</h2>
+<form method="post" class="form">{% csrf_token %}<input type="hidden" name="step" value="pass_on">
+<div class="box"><label for="id_passed_to">{{ form.passed_to.label }}</label>{{ form.passed_to }}{% for error in form.passed_to.errors %}<p class="notice error" role="alert">{{ error }}</p>{% endfor %}<p class="small">For example the zone's plant protection office. Contact them yourself; this only writes down that you did.</p></div>
+<button{% if report.kind == "pest" %} class="main"{% endif %}>Mark as passed on</button></form>
+<p class="buttons"><a class="button" href="{% url 'reports' %}">Back to the reports</a></p>
+</section>
+{% endblock %}

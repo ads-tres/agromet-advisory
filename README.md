@@ -51,6 +51,8 @@ celery -A config worker -l info   # in a second terminal
 
 On another system, install Python 3.12+, PostgreSQL 16 with PostGIS 3, GDAL and Redis yourself, and use `localhost` in `.env` in place of `db` and `redis`.
 
+The Telegram bot starts only with a token: see `.env.example`.
+
 To add an officer, open the admin, add a user, and then add an officer with that user's role and place.
 
 ## Real data

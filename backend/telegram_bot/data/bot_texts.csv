@@ -1,0 +1,55 @@
+key,en,am,om
+unknown,"This bot is for development agents. Ask your woreda office for a code, then send: /start CODE",ይህ ቦት ለልማት ጣቢያ ሠራተኞች ነው። ከወረዳ ጽሕፈት ቤትዎ ኮድ ጠይቀው /start ኮድ ብለው ይላኩ።,Botiin kun kan hojjettoota misoomaati. Waajjira aanaa keessan irraa koodii gaafadhaatii /start KOODII jedhaa ergaa.
+code_wrong,This code doesn't work. It may be old or already used. Ask your woreda office for a new one.,ይህ ኮድ አይሠራም። ጊዜው ያለፈበት ወይም ጥቅም ላይ የዋለ ሊሆን ይችላል። ከወረዳ ጽሕፈት ቤትዎ አዲስ ኮድ ይጠይቁ።,Koodiin kun hin hojjetu. Yeroon isaa darbee yookaan itti fayyadamamee ta'uu danda'a. Waajjira aanaa keessan irraa koodii haaraa gaafadhaa.
+inactive,Your access was switched off. Ask your woreda office.,መዳረሻዎ ተቋርጧል። የወረዳ ጽሕፈት ቤትዎን ይጠይቁ።,Hayyamni keessan addaan citeera. Waajjira aanaa keessan gaafadhaa.
+linked,"Welcome, {name}. You're linked to {woreda} woreda.",እንኳን ደህና መጡ {name}። ከ{woreda} ወረዳ ጋር ተገናኝተዋል።,Baga nagaan dhuftan {name}. Aanaa {woreda} waliin wal qunnamsiifamtaniittu.
+ask_bot_language,Which language should I use?,በየትኛው ቋንቋ ልጠቀም?,Afaan kamiin haa fayyadamu?
+menu,What would you like to do?,ምን ማድረግ ይፈልጋሉ?,Maal gochuu barbaaddu?
+menu_messages,This week's messages,የዚህ ሳምንት መልእክቶች,Ergaawwan torban kanaa
+menu_report,Report from the field,የመስክ ሪፖርት,Gabaasa dirree
+menu_register,Register a farmer,አርሶ አደር መዝግብ,Qonnaan bulaa galmeessi
+menu_language,Change language,ቋንቋ ቀይር,Afaan jijjiiri
+no_messages,There are no approved messages for {woreda} this week.,ለ{woreda} በዚህ ሳምንት የጸደቀ መልእክት የለም።,Torban kana ergaan {woreda}f mirkanaa'e hin jiru.
+rain_line,Forecast in mm: {days},ትንበያ በሚ.ሜ፦ {days},Tilmaama mm: {days}
+advice_from,The advice comes from: {source},ምክሩ የተወሰደው ከ፦ {source},Gorsi kun kan fudhatame: {source}
+test_only,Test message for a demo,ለማሳያ የተዘጋጀ የሙከራ መልእክት,Ergaa yaalii agarsiisaaf qophaa'e
+ask_kind,What do you want to report?,ምን ማሳወቅ ይፈልጋሉ?,Maal gabaasuu barbaaddu?
+kind_rain,Rain,ዝናብ,Rooba
+kind_planting,Planting,ዘር,Facaasaa
+kind_pest,Pest or disease,ተባይ ወይም በሽታ,Ilbiisa yookaan dhukkuba
+ask_rain,How much rain fell in the last 24 hours?,ባለፉት 24 ሰዓታት ምን ያህል ዘነበ?,Sa'aatii 24 darbetti hammam roobe?
+rain_none,None,አልዘነበም,Hin roobne
+rain_little,A little,ጥቂት,Xiqqoo
+rain_good,Good rain,ጥሩ ዝናብ,Rooba gaarii
+rain_heavy,"Heavy, with damage",ከባድ፣ ጉዳት ያደረሰ,"Cimaa, miidhaa geessise"
+ask_crop,Which crop?,የትኛው ሰብል?,Midhaan kami?
+crop_other,Another crop,ሌላ ሰብል,Midhaan biraa
+ask_planted,How much of the land is planted?,ምን ያህሉ መሬት ተዘርቷል?,Lafa keessaa hammamtu facaafame?
+planted_0,Nothing yet,ገና አልተዘራም,Hin facaafamne
+planted_25,About a quarter,ሩብ ያህሉ,Kurmaana
+planted_50,About half,ግማሽ ያህሉ,Walakkaa
+planted_75,About three quarters,ሦስት አራተኛ ያህሉ,Kurmaana sadii
+planted_100,All of it,ሁሉም,Hunda
+ask_photo,"Send a photo of it, or press Skip.",ፎቶ ይላኩ ወይም «ዝለል» ይጫኑ።,Suuraa isaa ergaa yookaan 'Irra darbi' tuqaa.
+ask_place,Where is it? Write the kebele's name or share your location.,የት ነው? የቀበሌውን ስም ይጻፉ ወይም ያሉበትን ቦታ ያጋሩ።,Eessa? Maqaa gandaa barreessaa yookaan bakka jirtan qoodaa.
+ask_note,"Anything to add? Write it, or press Skip.",የሚጨምሩት አለ? ይጻፉ ወይም «ዝለል» ይጫኑ።,Wanti dabaltan jiraa? Barreessaa yookaan 'Irra darbi' tuqaa.
+skip,Skip,ዝለል,Irra darbi
+report_saved,Thank you. Your report was sent to the woreda office.,እናመሰግናለን። ሪፖርትዎ ለወረዳ ጽሕፈት ቤት ተልኳል።,Galatoomaa. Gabaasni keessan gara waajjira aanaatti ergameera.
+ask_language,Which language does the farmer want?,አርሶ አደሩ በየትኛው ቋንቋ ይፈልጋሉ?,Qonnaan bulaan afaan kam barbaadu?
+ask_agree,Read this to the farmer. Do they agree?,ይህን ለአርሶ አደሩ ያንብቡ። ይስማማሉ?,Kana qonnaan bulaaf dubbisaa. Ni walii galuu?
+yes,Yes,አዎ,Eeyyee
+no,No,አይ,Lakki
+not_agreed,All right. Nothing was saved.,እሺ። ምንም አልተመዘገበም።,Tole. Homtuu hin galmoofne.
+ask_phone,What's the farmer's mobile number? I delete your message once I've read it.,የአርሶ አደሩ ሞባይል ቁጥር ስንት ነው? መልእክትዎን ካነበብኩ በኋላ እሰርዘዋለሁ።,Lakkoofsi bilbila qonnaan bulaa meeqa? Ergaa keessan ergan dubbisee booda nan haqa.
+phone_wrong,This isn't an Ethiopian mobile number. It should look like 0911 234567.,ይህ የኢትዮጵያ ሞባይል ቁጥር አይደለም። 0911 234567 የሚመስል መሆን አለበት።,Kun lakkoofsa bilbila mobaayilaa Itoophiyaa miti. Akka 0911 234567 ta'uu qaba.
+ask_kebele,Which kebele?,የትኛው ቀበሌ?,Ganda kami?
+ask_name,What's the farmer's name? You can skip this.,የአርሶ አደሩ ስም ማን ነው? መዝለል ይችላሉ።,Maqaan qonnaan bulaa eenyu? Irra darbuu dandeessu.
+ask_gender,Is the farmer a woman or a man? You can skip this.,ሴት ናቸው ወይስ ወንድ? መዝለል ይችላሉ።,Dubartiidha moo dhiira? Irra darbuu dandeessu.
+gender_woman,Woman,ሴት,Dubartii
+gender_man,Man,ወንድ,Dhiira
+ask_youth,Is the farmer 15 to 29 years old? You can skip this.,ዕድሜያቸው ከ15 እስከ 29 ነው? መዝለል ይችላሉ።,Umuriin isaanii 15 hanga 29 ti? Irra darbuu dandeessu.
+registered,Registered. The farmer gets the next message.,ተመዝግቧል። የሚቀጥለው መልእክት ይደርሳቸዋል።,Galmaa'eera. Ergaan itti aanu isaan ga'a.
+not_registered,This farmer couldn't be registered. The number may already be on the list.,ይህን አርሶ አደር መመዝገብ አልተቻለም። ቁጥሩ ቀድሞ ተመዝግቦ ሊሆን ይችላል።,Qonnaan bulaa kana galmeessuun hin danda'amne. Lakkoofsi duraan galmaa'ee ta'uu danda'a.
+cancelled,Stopped. Nothing was saved.,ተቋርጧል። ምንም አልተመዘገበም።,Dhaabbateera. Homtuu hin galmoofne.
+old_button,That button belongs to an earlier question.,ይህ አዝራር የቀድሞ ጥያቄ ነው።,Qabduun kun kan gaaffii duraaniiti.
+not_understood,I didn't understand that.,አልገባኝም።,Naaf hin galle.

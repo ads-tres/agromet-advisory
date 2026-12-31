@@ -24,6 +24,7 @@
 {% else %}
 <p class="state">{{ message.get_status_display }}</p>
 <p class="small">{{ message.decided_by.get_full_name|default:message.decided_by.username }}, {{ message.decided_at|date:"j F, H:i" }}{% if message.rejection_reason %}: {{ message.rejection_reason }}{% endif %}</p>
+{% if message.status == "approved" and not message.batch.is_sent %}<a href="{% url 'voice' message.pk %}">Add a recording</a>{% endif %}
 {% if not message.batch.is_sent %}<form method="post" action="{% url 'reopen' message.pk %}" hx-post="{% url 'reopen' message.pk %}" hx-target="#m{{ message.pk }}" hx-swap="outerHTML">{% csrf_token %}<input type="hidden" name="back" value="{{ back }}"><button class="link">Take back</button></form>{% endif %}
 {% endif %}
 </div>
