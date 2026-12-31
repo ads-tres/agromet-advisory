@@ -1,11 +1,14 @@
 from django.db import connection
-from ninja import NinjaAPI, Schema
+from ninja import NinjaAPI, Schema, Status
+
+from geo.api import router as geo_router
 
 api = NinjaAPI(
     title="AgroMet Advisory API",
     version="0.1.0",
     description="Localised agrometeorological advisories for Ethiopian farmers.",
 )
+api.add_router("", geo_router)
 
 
 class HealthOut(Schema):
@@ -23,4 +26,4 @@ def health(request):
             postgis_version = cursor.fetchone()[0]
         return {"status": "ok", "database": True, "postgis": postgis_version}
     except Exception:
-        return 503, {"status": "degraded", "database": False, "postgis": None}
+        return Status(503, {"status": "degraded", "database": False, "postgis": None})

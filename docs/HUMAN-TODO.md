@@ -15,6 +15,8 @@ Claude Code: add an item when you find something new. Don't remove items; tick t
 - [ ] **List the phone numbers for the demo** (before the meeting) in `.env` as `SMS_ALLOWED_NUMBERS`: yours, and those of the officials you'll meet, if they agree. No other number can receive a real SMS.
 - [ ] **Choose a licence, or make the repo private** (before the pitch). The code is public, but without a licence nobody is allowed to reuse it. Apache 2.0 suits a tool you want government to adopt.
 
+- [ ] **Load the real woreda boundaries** on a computer with normal internet. The cloud workspace that built step 2 couldn't reach the sites, so the app uses made-up shapes, marked as a sample. Run `python data/fetch_boundaries.py`, then the `load_boundaries` command it prints, then `python manage.py set_demo_zone`. Check that about ten rural woredas are listed.
+
 ## Before any real farmer is registered
 
 - [ ] A server in Ethiopia

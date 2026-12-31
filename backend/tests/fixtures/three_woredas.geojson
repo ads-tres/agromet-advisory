@@ -1,0 +1,5 @@
+{"type": "FeatureCollection", "name": "Made-up woredas for tests", "features": [
+{"type":"Feature","properties":{"ADM1_EN":"Test Region","ADM1_PCODE":"ET99","ADM2_EN":"Test Zone","ADM2_PCODE":"ET9901","ADM3_EN":"Alpha","ADM3_PCODE":"ET990101"},"geometry":{"type":"Polygon","coordinates":[[[39.0,8.0],[39.2,8.0],[39.2,8.2],[39.0,8.2],[39.0,8.0]]]}},
+{"type":"Feature","properties":{"ADM1_EN":"Test Region","ADM1_PCODE":"ET99","ADM2_EN":"Test Zone","ADM2_PCODE":"ET9901","ADM3_EN":"Beta","ADM3_PCODE":"ET990102"},"geometry":{"type":"Polygon","coordinates":[[[39.2,8.0],[39.4,8.2],[39.4,8.0],[39.2,8.2],[39.2,8.0]]]}},
+{"type":"Feature","properties":{"ADM1_EN":"Test Region","ADM1_PCODE":"ET99","ADM2_EN":"Test Zone","ADM2_PCODE":"ET9901","ADM3_EN":"Gamma Town","ADM3_PCODE":"ET990103"},"geometry":{"type":"Polygon","coordinates":[[[39.4,8.0],[39.6,8.0],[39.6,8.2],[39.4,8.2],[39.4,8.0]]]}}
+]}

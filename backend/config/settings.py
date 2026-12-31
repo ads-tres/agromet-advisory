@@ -90,10 +90,16 @@ TIME_ZONE = env("DJANGO_TIME_ZONE")
 USE_I18N = True
 USE_TZ = True
 
+# The zone the service covers. Applied with: python manage.py set_demo_zone
+DEMO_ZONE = env("DEMO_ZONE", default="East Shewa")
+
+# Downloaded data. Never committed; see data/README.md.
+DATA_DIR = Path(env("DATA_DIR", default=str(BASE_DIR.parent / "data")))
+
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
-MEDIA_ROOT = env.path("DJANGO_MEDIA_ROOT", default=BASE_DIR / "media")
+MEDIA_ROOT = Path(env("DJANGO_MEDIA_ROOT", default=str(BASE_DIR / "media")))
 
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},

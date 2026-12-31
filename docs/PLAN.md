@@ -98,13 +98,13 @@ Claude Code follows this loop in every session.
 Branch `step-2-woredas`, app `geo`.
 
 - [ ] Confirm `docker compose up --build` starts all five services and `/api/health` answers. This hasn't been tested yet; fix it if it fails.
-- [ ] Models for region, zone, woreda and kebele: names in English, Amharic and Afaan Oromo, official code, boundary, a point inside the boundary, whether it's a town, and the data source
-- [ ] `data/fetch_boundaries.py`: downloads the woreda boundaries, tries the fallback if the first source fails, and records source, date and licence in `data/README.md`
-- [ ] `manage.py load_boundaries --file <path>`: reads GeoJSON or a zipped shapefile, repairs broken shapes, and can run twice without creating duplicates
-- [ ] `manage.py set_demo_zone`: marks the woredas of `DEMO_ZONE` and prints them. Expect about ten rural woredas plus towns; leave towns out of farmer messages.
-- [ ] API: list of woredas, one woreda with a simplified boundary, and `/api/locate?lat=&lon=`, which says which woreda a point is in
-- [ ] Admin pages with search and a map preview
-- [ ] A small made-up sample (three square woredas) in `backend/tests/fixtures/`, so tests never need the download
+- [x] Models for region, zone, woreda and kebele: names in English, Amharic and Afaan Oromo, official code, boundary, a point inside the boundary, whether it's a town, and the data source
+- [x] `data/fetch_boundaries.py`: downloads the woreda boundaries, tries the fallback if the first source fails, and records source, date and licence in `data/README.md`
+- [x] `manage.py load_boundaries --file <path>`: reads GeoJSON or a zipped shapefile, repairs broken shapes, and can run twice without creating duplicates
+- [x] `manage.py set_demo_zone`: marks the woredas of `DEMO_ZONE` and prints them. Expect about ten rural woredas plus towns; leave towns out of farmer messages.
+- [x] API: list of woredas, one woreda with a simplified boundary, and `/api/locate?lat=&lon=`, which says which woreda a point is in
+- [x] Admin pages with search and a map preview
+- [x] A small made-up sample (three square woredas) in `backend/tests/fixtures/`, so tests never need the download
 
 **Done when** the demo woredas are listed, and the inner point of each one is located back to the same woreda.
 **If the download is blocked,** finish with the sample and add the download to HUMAN-TODO.
