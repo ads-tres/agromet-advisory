@@ -42,3 +42,29 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: Lint, migrations and tests
         run: python check.py
+
+  docker:
+    name: Docker stack
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start all five services
+        run: |
+          cp .env.example .env
+          docker compose up --build --detach --wait --wait-timeout 300
+          docker compose ps
+      - name: Check the health page
+        run: curl --fail --silent --show-error http://localhost:8000/api/health
+      - name: Check that the worker answers
+        run: >-
+          docker compose exec -T web python -c
+          "from config.celery import ping; assert ping.delay().get(timeout=30) == 'pong'"
+      - name: Load the sample zone
+        run: |
+          docker compose exec -T web python manage.py load_boundaries --sample
+          docker compose exec -T web python manage.py set_demo_zone
+      - name: Run the checks inside Docker
+        run: docker compose run --rm -T web python check.py
+      - name: Logs, if something failed
+        if: failure()
+        run: docker compose logs --tail=80

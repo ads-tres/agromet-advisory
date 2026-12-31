@@ -13,11 +13,19 @@ Django 5.2 (LTS) with GeoDjango · PostgreSQL with PostGIS · Django Ninja API �
 ## Run it with Docker
 
 ```bash
-cp .env.example .env          # then set DJANGO_SECRET_KEY
+cp .env.example .env
 docker compose up --build
-docker compose exec web python manage.py migrate
-docker compose exec web python manage.py createsuperuser
 ```
+
+The first start prepares the database. Then, in a second terminal:
+
+```bash
+docker compose exec web python manage.py createsuperuser
+docker compose exec web python manage.py load_boundaries --sample
+docker compose exec web python manage.py set_demo_zone
+```
+
+The sample shapes are made up. To load the real woreda boundaries, run `docker compose exec web python /data/fetch_boundaries.py` and then the command it prints.
 
 - Admin: http://localhost:8000/admin/
 - API docs: http://localhost:8000/api/docs
@@ -53,7 +61,7 @@ GitHub Actions runs the same command on every pull request.
 backend/
   config/        settings, URLs, Celery
   api/           JSON API (Django Ninja)
-  geo/           regions, zones, woredas, kebeles
+  geo/           regions, zones, woredas, kebeles, map drawing
   climate/       rainfall history and forecasts per woreda
   advisories/    rule engine, message templates, officer approval
   farmers/       registration and consent

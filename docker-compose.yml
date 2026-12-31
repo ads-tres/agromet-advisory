@@ -1,6 +1,5 @@
 # Local development stack. Copy .env.example to .env first.
-#   docker compose up --build
-#   docker compose exec web python manage.py migrate
+#   docker compose up --build      (the database is prepared on the first start)
 #   docker compose exec web python manage.py createsuperuser
 
 x-backend: &backend
@@ -11,6 +10,7 @@ x-backend: &backend
   env_file: .env
   volumes:
     - ./backend:/app
+    - ./data:/data
   depends_on:
     db:
       condition: service_healthy
@@ -26,8 +26,6 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agromet}
     volumes:
       - pgdata:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agromet} -d ${POSTGRES_DB:-agromet}"]
       interval: 5s
@@ -44,17 +42,29 @@ services:
 
   web:
     <<: *backend
-    command: python manage.py runserver 0.0.0.0:8000
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
     ports:
-      - "8000:8000"
+      - "${WEB_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
+  # These two need the tables that web creates, so they start after it.
   worker:
     <<: *backend
     command: celery -A config worker -l info
+    depends_on:
+      web:
+        condition: service_healthy
 
   beat:
     <<: *backend
     command: celery -A config beat -l info
+    depends_on:
+      web:
+        condition: service_healthy
 
 volumes:
   pgdata:
