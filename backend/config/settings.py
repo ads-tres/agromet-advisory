@@ -30,7 +30,7 @@ DEBUG = env("DJANGO_DEBUG")
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
 
 # Encrypts farmers' phone numbers. Whoever loses it loses the numbers, so keep a copy.
-PHONE_KEY = env("PHONE_KEY", default=SECRET_KEY if DEBUG else "")
+PHONE_KEY = env("PHONE_KEY", default="") or (SECRET_KEY if DEBUG else "")
 if not PHONE_KEY:
     raise ImproperlyConfigured("Set PHONE_KEY: a long random text that never changes.")
 CSRF_TRUSTED_ORIGINS = env("DJANGO_CSRF_TRUSTED_ORIGINS")
