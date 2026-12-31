@@ -12,7 +12,7 @@
 {% if plan.cost is not None %}<p>About {{ plan.cost|floatformat:"0g" }} birr for {{ plan.sms }} SMS.</p>{% endif %}
 {% if progress %}<h2>How far they've come</h2>
 <ul>{% for label, count in progress %}<li>{{ label }}: {{ count }}</li>{% endfor %}</ul>{% endif %}
-{% if rejected %}<p>{{ rejected }} rejected message{{ rejected|pluralize }} won't be sent.</p>{% endif %}
+{% if rejected %}<p>{{ rejected }} rejected message{{ rejected|pluralize }} {% if batch.is_sent %}{{ rejected|pluralize:"wasn't,weren't" }} sent{% else %}won't be sent{% endif %}.</p>{% endif %}
 {% if not batch.is_sent %}
 {% if waiting %}<p class="hold">{{ waiting }} message{{ waiting|pluralize:" is,s are" }} still waiting for a decision. <a href="{% url 'batch' batch.pk %}">Go back to them</a></p>
 {% else %}

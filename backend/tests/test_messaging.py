@@ -522,6 +522,18 @@ def test_the_price_is_shown_once_it_is_known(farmers, approved, officers, settin
     assert "About 3 birr for 4 SMS." in page  # 2 in Afaan Oromo, and 2 parts in Amharic
 
 
+def test_after_sending_the_page_counts_who_it_went_to(farmers, send, gateway):
+    """Farmers who join or stop later don't change what happened that week."""
+    batch, boset = send(), farmers[0].woreda
+    batch.refresh_from_db()
+    for number in ("+251911000008", "+251911000009"):
+        services.register(NewFarmer(number, "am", boset, "Dire"), Consent.How.FORM)
+    services.stop(farmers[0], Consent.How.FORM)
+    services.delete(farmers[1], None)
+    plan = sending.plan(batch)
+    assert (plan.farmers, plan.sms, plan.language_totals) == (3, 4, [1, 2])
+
+
 def test_officers_see_how_far_the_messages_have_come(farmers, send, gateway, officers):
     gateway.problems = {NUMBERS[0]: Refused("Wrong number")}
     batch = send()

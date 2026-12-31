@@ -279,7 +279,7 @@ Branch `step-11-demo`.
 - [x] Screenshots of every page in `docs/screenshots/`
 - [x] `docs/ARCHITECTURE.md`: one page on how data flows and where personal data is kept
 - [x] Security: `manage.py check --deploy` is clean, no known problems in the packages, no secrets in the git history
-- [ ] Start from a fresh clone and follow only the README
+- [x] Start from a fresh clone and follow only the README
 
 **Done when** the fresh clone reaches a sent demo message by following the README alone.
 

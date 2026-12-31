@@ -306,6 +306,8 @@ def test_a_week_can_be_checked_and_sent_without_javascript(weekly, browser, sett
     assert "Sent 9 messages" in response.content.decode()
     weekly.refresh_from_db()
     assert weekly.is_sent
+    page = client.get(f"/batches/{weekly.pk}/send/").content.decode()
+    assert "1 rejected message wasn&#x27;t sent." in page
 
 
 def test_htmx_gets_only_the_row_and_the_new_numbers(weekly, browser):

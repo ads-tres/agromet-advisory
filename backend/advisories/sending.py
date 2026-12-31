@@ -36,7 +36,7 @@ class Row:
 
 @dataclass
 class Plan:
-    """What pressing Send would do."""
+    """What pressing Send would do, or did."""
 
     batch: Batch
     rows: list[Row]
@@ -65,9 +65,11 @@ class Plan:
         return [sum(row.farmers[language] for row in self.rows) for language in LANGUAGES]
 
 
-def farmers_by_language(woreda) -> Counter:
-    """How many farmers would get a message: those who agreed and haven't stopped."""
-    farmers = Farmer.objects.reachable().in_woredas([woreda])
+def farmers_by_language(message: Message) -> Counter:
+    """How many farmers it went to. Before that, those who agreed and haven't stopped."""
+    farmers = message.outbound.all()
+    if not (message.batch.is_sent and farmers.exists()):
+        farmers = Farmer.objects.reachable().in_woredas([message.woreda])
     return Counter(dict(farmers.values_list("language").annotate(count=Count("pk")).order_by()))
 
 
@@ -75,7 +77,7 @@ def plan(batch: Batch) -> Plan:
     rows, blockers = [], []
     approved = batch.messages.filter(status=Message.Status.APPROVED)
     for message in approved.select_related("woreda").prefetch_related("bodies"):
-        farmers = farmers_by_language(message.woreda)
+        farmers = farmers_by_language(message)
         parts = {body.language: measure(body.text).parts for body in message.bodies.all()}
         rows.append(Row(message, farmers, sum(n * parts[lang] for lang, n in farmers.items())))
         blockers += [problem for problem in message.blockers() if problem not in blockers]
